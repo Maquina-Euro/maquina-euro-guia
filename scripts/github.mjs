@@ -61,7 +61,7 @@ if (modo === "situacao") {
   if (!s.gh) sair("O gh (GitHub) não está instalado neste computador.");
   const gh = achaGh();
   const c = conta(gh);
-  if (!c) sair("Nenhuma conta do GitHub conectada. O usuário entra com: gh auth login (escolhendo GitHub.com, HTTPS e o navegador).");
+  if (!c) sair("Nenhuma conta do GitHub conectada. O usuário entra com: gh auth login (GitHub.com, Login with a web browser, HTTPS e Yes, respondendo pelo texto de cada pergunta).");
   if (s.remoto) sair(`Esta pasta já tem cópia no GitHub: ${s.remoto}. Nada foi criado.`, 0);
   const nome = String(a.nome && a.nome !== true ? a.nome : basename(pasta)).toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
   if (!nome) sair("Falta --nome.");

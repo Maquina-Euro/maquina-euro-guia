@@ -310,6 +310,24 @@ export function registrar(arquivo, titulo, colunas, valores) {
 export const COLUNAS_INSTALACAO = ["Quando", "Passo", "Resultado", "Detalhe"];
 export const COLUNAS_USO = ["Quando", "Skill", "Loja", "Pedido", "O que fez", "Sim do usuário", "Erro", "Próximo passo"];
 
+// Conferência automática de versão nova (D223): no máximo uma por dia, sem travar o começo da conversa.
+// O estado fica em _sistema/atualizacao.json, que é deste computador (o _sistema/ fica fora do git).
+export const ATUALIZACAO = join("_sistema", "atualizacao.json");
+export const INTERVALO_CONFERENCIA_H = 20;
+export const ALERTA_SEM_SUCESSO_DIAS = 7;
+
+export function lerAtualizacao(pastaLojas) {
+  try {
+    return JSON.parse(ler(join(pastaLojas, ATUALIZACAO)) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function gravarAtualizacao(pastaLojas, dados) {
+  gravar(join(pastaLojas, ATUALIZACAO), JSON.stringify({ ...lerAtualizacao(pastaLojas), ...dados }, null, 2) + "\n");
+}
+
 export function registrarInstalacao(pastaLojas, passo, resultado, detalhe = "") {
   registrar(join(pastaLojas, "_sistema", "registro", "instalacao.md"), "Registro da instalação", COLUNAS_INSTALACAO, [agora(), passo, resultado, detalhe || "-"]);
 }

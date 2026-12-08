@@ -17,6 +17,8 @@ Os valores são do usuário. Você pergunta e grava; nunca preenche um campo com
 
 Você mostra os padrões numa linha só e muda só o que o usuário pedir.
 
+**O que a Ficha precisa, dito ao usuário.** Para destravar a loja, a Ficha precisa só do país de venda (o resto da Ficha mínima sai dele, dos produtos ou do padrão) e, quando a loja existir na Shopify, do endereço dela. Nunca diga que a Ficha precisa do nome da loja, do e-mail, do domínio ou dos dados da empresa: esses entram depois, quando existirem, e não travam nada.
+
 > Comandos: rode cada script como está escrito aqui, com o caminho completo. **Nunca guarde o caminho numa variável** (`M=...`): o aplicativo recusa o comando. Escritos assim, os scripts do Guia rodam sem pedir permissão ao usuário a cada vez.
 
 ## O que lê
@@ -53,6 +55,8 @@ Todos os valores. E a decisão de quando a Ficha está boa.
 
    **Produtos ditos na conversa**, logo depois de criar a pasta, na mesma resposta. Se o usuário disse os produtos que quer vender (links ou descrição), anote cada um em `<loja>/candidatos.md`, no mesmo formato da seção 5: o nome, o link (ou `-` se ele só descreveu), o país e o tipo de loja da Ficha, a data, a folha `-` e a decisão `escolhido em AAAA-MM-DD: dito pelo usuário ao começar a loja`. É dali que o cadastro de produto parte depois. Se o arquivo já existe, acrescente as linhas na tabela; não apague nada. Sem link, diga que o cadastro vai precisar da página do produto numa loja que já o vende, e que ele traz o link na hora do cadastro.
 
+   **Loja de referência.** Se ele mandou o endereço de uma loja de referência, anote no `loja.md` e não ofereça abrir pelo Chrome sem antes conferir se há um Chrome conectado (liste os navegadores conectados). Sem Chrome conectado, não ofereça: diga em uma linha que a leitura da referência fica para a montagem, e que antes dela é preciso ligar o Chrome ao Claude (manual "Ligar o Chrome ao Claude").
+
 2. Pergunte em **blocos pequenos**, na ordem abaixo, e grave cada bloco ao receber a resposta. Não mostre um formulário com tudo de uma vez. **Dentro da montagem da loja** (o usuário pediu para montar, começar ou iniciar), o pouco que faltar (em geral só o país de venda) vai na mensagem da montagem que pede o endereço da loja, para o usuário responder tudo de uma vez. Essa mensagem leva, além do que falta na Ficha: o endereço `.myshopify.com` e a conta Shopify (ou o caminho para criar a loja); a pergunta "Se já sabe quais produtos quer vender, me mande os links ou diga quais são. Se tem uma loja de referência ou de concorrente, mande também." (só a parte da referência, se ele já disse os produtos), dizendo que nada disso é obrigatório; e, numa frase, como vai ser: com o endereço, ele fica uns minutos para aprovar o acesso, o plano e as ligações; depois pode sair, e volta para escolher a identidade.
 
    | Bloco | Campos | Observação |
@@ -60,7 +64,7 @@ Todos os valores. E a decisão de quando a Ficha está boa.
    | O que a loja vende | Tipo de loja, Largura, Público | Tipo é uma das sete famílias: Moda, Casa, Beleza e bem-estar, Pets, Crianças, Presentes e datas, Variada. Largura: nichada (uma categoria só) ou big nicho (a família inteira); na Variada, "não se aplica". **Se ele já disse os produtos ou o nicho, não pergunte**: deduza o tipo pela família dos produtos, a largura como big nicho (nichada só se ele disse que quer uma categoria só) e o público pelo que os produtos indicam; grave e diga numa linha ("Pelos produtos, a loja fica Moda, a família inteira, para o público feminino; se quiser diferente, é só dizer"). Pergunte só o que os produtos não deixam claro. Se ele ainda não sabe o que vender, é a etapa 0 da trilha: ofereça o modo guiado e deixe os campos como estão |
    | Onde vende | País de venda, Idioma, Moeda | Um país por loja. Pergunte só o país: Idioma e Moeda são os do país de venda (o que o comprador lê e paga); preencha os dois e diga em uma linha quais ficaram. O nome da loja e o idioma do painel da Shopify são escolha do usuário ao criar a loja, e não precisam bater com isso |
    | Condições | Frete, Prazo de entrega, Devolução, Cupom de boas-vindas | **Não se perguntam.** Valem para a loja inteira e para as políticas. Frete, prazo e devolução já nascem na Ficha. O cupom você grava assim que o país e o idioma estiverem gravados: `<CÓDIGO>, 10%`, com o código no idioma da loja. Diga os quatro numa linha ao mostrar a Ficha; só mude se o usuário pedir outro valor |
-   | A loja na Shopify | Endereço .myshopify.com | Se a loja ainda não foi criada, o campo fica "(a preencher)" e isso vira o próximo passo |
+   | A loja na Shopify | Endereço .myshopify.com | Se a loja ainda não foi criada, o campo fica "(a preencher)" e isso vira o próximo passo. Se o usuário já disse que ainda não tem o endereço ("vou mandar depois"), não pergunte de novo, nem em outro formato: diga que espera o endereço para seguir e encerre a resposta |
    | Depois | Nome da loja, E-mail de atendimento, Domínio, Conta Google da loja, Dados da empresa, Tom dos textos | Ficam para depois e não se perguntam agora: diga em uma linha que cada um entra na Ficha quando existir. Se ele já disse algum na conversa, grave |
 
    ```
@@ -69,7 +73,7 @@ Todos os valores. E a decisão de quando a Ficha está boa.
 
    O script recusa nome de campo errado e diz quais existem. "Cupom soma com desconto por quantidade" já nasce "não" e não se pergunta. Frete, Prazo de entrega, Devolução e "Custo das imagens geradas" também já nascem preenchidos.
 
-3. Empresa: pergunte só se a abertura da empresa já está resolvida. Se não está, acrescente a pendência (ela não trava nada aqui):
+3. Empresa: a pergunta sobre a empresa é da Ficha, não do plano da montagem. Pergunte uma vez, numa linha, se a abertura da empresa já está resolvida, dizendo que não trava nada; se ele já respondeu nesta conversa, não pergunte de novo. Se não está, acrescente a pendência (ela não trava nada aqui):
 
    ```
    node "${CLAUDE_PLUGIN_ROOT}/scripts/loja.mjs" pendencia --loja <subpasta> --item "Resolver a abertura da empresa" --etapa 1 --espera usuário

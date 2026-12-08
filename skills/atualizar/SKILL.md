@@ -6,7 +6,7 @@ allowed-tools: Bash(node *)
 
 # Atualizar
 
-A atualização do produto é conduzida por aqui. Ela troca os arquivos do produto (os plugins e a pasta `_sistema/base/`); não toca nas lojas, na Ficha nem no histórico.
+A atualização do produto é conduzida por aqui, e também acontece sozinha (veja "Conferência automática"). Ela troca os arquivos do produto (os plugins e a pasta `_sistema/base/`); não toca nas lojas, na Ficha nem no histórico.
 
 > Comandos: rode cada script como está escrito aqui, com o caminho completo. **Nunca guarde o caminho numa variável** (`M=...`): o aplicativo recusa o comando. Escritos assim, os scripts do Guia rodam sem pedir permissão ao usuário a cada vez.
 
@@ -57,6 +57,10 @@ Abrir uma conversa nova depois da atualização: a versão nova só vale nas con
 ```
 node "${CLAUDE_PLUGIN_ROOT}/scripts/registro.mjs" uso --skill atualizar --loja - --pedido "<o que ele pediu>" --fez "<plugin: versão antes -> depois, para cada um>" --sim "-" --erro "<mensagem exata, ou ->" --proximo "abrir uma conversa nova"
 ```
+
+### Conferência automática
+
+O início de cada conversa na pasta das lojas confere, no máximo uma vez por dia, se há versão nova, e atualiza em segundo plano, sem pedir nada ao usuário e sem atrasar a conversa (`atualizar.mjs --automatico`). O resultado fica em `_sistema/atualizacao.json`, deste computador, e o início da conversa seguinte diz o que mudou; a versão nova vale a partir daí. Se a conferência falhar por uma semana seguida, o início da conversa pede para você avisar o usuário em uma linha e oferecer a atualização por aqui. Não conte ao usuário as atualizações que deram certo, a não ser que ele pergunte pela versão.
 
 ## Modos
 

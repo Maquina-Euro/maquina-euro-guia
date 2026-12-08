@@ -34,9 +34,9 @@ O nome da subpasta da loja é curto, em minúsculas, com letras, números e híf
 ├── candidatos.md         produtos analisados para esta loja (etapa 0), no formato da seção 5
 ├── candidatos/           a folha de análise de cada produto e a página com as folhas
 ├── produtos/<handle>/    uma pasta por produto; oferta.md é a ficha de oferta
-├── marketing/            estrategia.md (plano do mês), campanhas.md e campanhas/ (um plano por teste), resumos/ (uma revisão por semana)
+├── marketing/            estrategia.md (plano do mês, com os meses anteriores resumidos no fim), aprendizados.md (o que os anúncios ensinaram), campanhas.md e campanhas/ (um plano por teste), resumos/ (uma revisão por semana)
 ├── atendimento/          regras, modelos de resposta e registro de casos (sem dados pessoais)
-├── criativos/            pesquisa/<handle>.md (anúncios de quem vende o produto) e uma pasta por conjunto de peças
+├── criativos/            pesquisa/<handle>.md (anúncios de quem vende o produto), _marca/ (vinheta e feedback.md, as correções de tom e estilo do usuário) e uma pasta por conjunto de peças
 ├── rastreamento/         só com o rastreamento próprio: o programa, o banco, o pixel e o passo a passo
 ├── dados/                dados brutos: loja/, produtos/, lancamento/, fornecedor/, rastreamento/, painel/
 ├── assets/               medidas, referências do fornecedor, imagens (mídia fora do git)
@@ -273,6 +273,7 @@ Arquivos do módulo Tráfego. Sem ele as pastas não existem, e isso é normal. 
 | `dados/painel/anuncios-<data>.json` | O que foi lido nas contas de anúncio para uma revisão |
 | `dados/painel/pedidos.json` | Os pedidos da loja resumidos por dia, produto e campanha de origem |
 | `marketing/resumos/<data>.md` | A revisão da semana. Arquivo com `-exemplo` no nome é ensaio com dados inventados e não conta como revisão |
-| `marketing/estrategia.md` | O plano do mês: proposta e, depois, a aprovação do usuário com a data |
+| `marketing/estrategia.md` | O plano do mês: proposta e, depois, a aprovação do usuário com a data. Num mês novo, o plano anterior vira poucas linhas na seção "Meses anteriores" |
+| `marketing/aprendizados.md` | Uma linha datada por aprendizado das revisões e dos planos (o que vendeu, o que não vendeu, onde o funil quebrou). Os Criativos leem antes de montar peças |
 
 A campanha de um anúncio é reconhecida nos pedidos pelo código que vai em `utm_campaign`, escrito no plano. Mudar o nome da campanha na conta não quebra a leitura; mudar o endereço final do anúncio, sim.

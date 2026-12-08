@@ -3,9 +3,10 @@
 // preparada, e uma linha por loja. Se a base desta pasta está atrás do Guia instalado, grava de novo.
 // Nunca falha a conversa: qualquer erro vira uma linha de aviso.
 import { existsSync, readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { join } from "node:path";
 import {
-  ARQUIVO_REGRAS, acharLojas, compararVersao, ler, lerCandidatos, lerLoja, raizPlugin, registrarInstalacao, situarPasta, tabela, versaoPlugin,
+  ALERTA_SEM_SUCESSO_DIAS, ARQUIVO_REGRAS, INTERVALO_CONFERENCIA_H, acharLojas, compararVersao, gravarAtualizacao, ler, lerAtualizacao, lerCandidatos, lerLoja, raizPlugin, registrarInstalacao, situarPasta, tabela, versaoPlugin,
 } from "./lib/comum.mjs";
 import { gravarBase, gravarIgnorar, guardarRegras } from "./instalar.mjs";
 
@@ -60,6 +61,30 @@ try {
       linhas.push(`Base e regras do Guia em dia (Guia ${versao}).`);
     }
 
+    // Versão nova sem o usuário pedir (D223): no máximo uma conferência por dia, em segundo plano.
+    // O início da conversa não espera por ela; o resultado aparece no início da conversa seguinte.
+    try {
+      const at = lerAtualizacao(pl);
+      const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR");
+      if (at.mudou && at.mudou !== at.avisado) {
+        linhas.push(`O produto foi atualizado sozinho em ${dia(at.mudou)} (${(at.versoes || []).join(", ")}); esta conversa já usa a versão nova. Não precisa contar ao usuário, a não ser que ele pergunte pela versão.`);
+        gravarAtualizacao(pl, { avisado: at.mudou });
+      }
+      const dias = at.primeiraFalha ? (Date.now() - Date.parse(at.primeiraFalha)) / 864e5 : 0;
+      if (at.ok === false && dias >= ALERTA_SEM_SUCESSO_DIAS) {
+        linhas.push(`A conferência automática de versão nova falha desde ${dia(at.primeiraFalha)} (${String(at.erro || "sem detalhe").slice(0, 200)}). Na primeira resposta, diga isso ao usuário em uma linha e ofereça a atualização (skill guia:atualizar), sem travar o que ele pediu.`);
+      }
+      const ultima = Date.parse(at.tentativa || "") || 0;
+      if (!process.env.ROTA_EURO_SEM_ATUALIZACAO && Date.now() - ultima >= INTERVALO_CONFERENCIA_H * 36e5) {
+        gravarAtualizacao(pl, { tentativa: new Date().toISOString() });
+        const filho = spawn(process.execPath, [join(raiz, "scripts", "atualizar.mjs"), "--automatico", "--pasta", pl], { cwd: pl, detached: true, stdio: "ignore" });
+        filho.on("error", () => {});
+        filho.unref();
+      }
+    } catch {
+      /* a conferência automática nunca atrapalha o início da conversa */
+    }
+
     const instalacao = tabela(ler(join(pl, "_sistema", "registro", "instalacao.md")));
     const ultimo = new Map();
     for (const l of instalacao) ultimo.set(l["Passo"], l);
@@ -68,7 +93,7 @@ try {
 
     const lojas = acharLojas(pl).map(lerLoja).filter(Boolean);
     if (!lojas.length) {
-      linhas.push("Lojas: nenhuma ainda. Se o usuário pedir para começar, iniciar ou montar a loja, é um caminho só, nesta mesma conversa: a Ficha primeiro (skill guia:ficha-da-loja) e, com ela mostrada, a montagem (skill loja:montar-loja, se ela está na lista de skills desta conversa). Não peça a ele para dizer outra frase entre uma e outra. Se a skill loja:montar-loja não está na lista, o módulo Loja não está instalado: diga logo na primeira resposta que a montagem é do módulo Loja, gratuito para quem tem o curso, com o comando para o Terminal (claude plugin install curso@rota-euro, que instala de uma vez a Loja e os Produtos) e uma conversa nova depois; ofereça fazer a Ficha agora, que fica gravada (skill guia:situacao, seção Módulo que falta).");
+      linhas.push("Lojas: nenhuma ainda. Se o usuário pedir para começar, iniciar ou montar a loja, é um caminho só, nesta mesma conversa: a Ficha primeiro (skill guia:ficha-da-loja) e, com ela mostrada, a montagem (skill loja:montar-loja, se ela está na lista de skills desta conversa). Não peça a ele para dizer outra frase entre uma e outra. Se a skill loja:montar-loja não está na lista, o módulo Loja não está instalado: diga logo na primeira resposta que a montagem é do módulo Loja, gratuito para quem tem o curso, com o comando para o Terminal (claude plugin install curso@rota-euro, que instala de uma vez a Loja e os Produtos) e uma conversa nova depois; ofereça fazer a Ficha agora, que fica gravada (skill guia:situacao, seção Módulo que falta). A Ficha precisa só do país de venda (e dos produtos, se ele já souber): não diga que ela precisa do nome da loja nem dos dados da empresa, que entram depois.");
       const c = lerCandidatos(pl);
       if (c.total) {
         const dito = [c.pais ? `país pretendido: ${c.pais}` : "", c.tipo ? `tipo de loja pretendido: ${c.tipo}` : ""].filter(Boolean).join(", ");

@@ -84,7 +84,7 @@ try {
   process.stdout.write(`OK      Programa do GitHub instalado: ${v.saida.split("\n")[0]}\n        Onde: ${destino}\n        Conferido: lista de conferência da versão e assinatura do GitHub.\n`);
   const noCaminho = (process.env.PATH || "").split(":").includes(destinoPasta) || /\.local\/bin/.test(ler(join(homedir(), ".zshrc")) || "");
   if (!noCaminho) process.stdout.write(`ATENÇÃO O Terminal ainda não enxerga a pasta ~/.local/bin. O passo "Claude Code no Terminal" do manual "Instalar no Mac" acerta isso.\n`);
-  process.stdout.write("Falta o login, que é do usuário: no Terminal, gh auth login (GitHub.com, HTTPS, Yes, Login with a web browser).\n");
+  process.stdout.write("Falta o login, que é do usuário: no Terminal, gh auth login. Respostas pela pergunta: Where do you use GitHub? GitHub.com; How would you like to authenticate GitHub CLI? Login with a web browser; preferred protocol? HTTPS; Authenticate Git with your GitHub credentials? Yes. A linha \"expiring tokens\" é só informação.\n");
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

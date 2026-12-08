@@ -45,6 +45,8 @@ A etapa atual é a que a coleta mostra. Confira com a evidência da trilha ("Pro
 
 Nada de número, data ou situação que não esteja num arquivo.
 
+**Estado de fora da pasta muda sem aviso.** Pagamentos aprovados, caixa de e-mail criada, domínio ligado, campanha no ar: o arquivo diz como estava quando foi gravado. Não afirme que algo "ainda precisa" acontecer só porque o arquivo diz. Se a conversa ou uma leitura da loja nesta conversa já mostrou o estado de hoje, use esse. Se não, escreva condicional ("se a caixa de e-mail ainda não existe, ..."; "quando os pagamentos estiverem aprovados, ...") e ponha o item em "Não conferi". A skill que executa o passo confere ao vivo antes de agir.
+
 ### 2. O quadro
 
 Sempre neste formato, curto:
@@ -99,7 +101,7 @@ O comando dos gratuitos instala de uma vez o pacote do curso: o Guia, a Base, a 
 
 Diga, em poucas linhas: qual módulo faz o que ele pediu, que ele não está instalado, se é gratuito para quem tem o curso ou pago à parte, e o comando, num bloco para copiar no Terminal. Depois do comando, uma **conversa nova** nesta pasta (a conversa aberta antes não enxerga o módulo novo) e a mesma frase do pedido. Se o comando responder com erro, o manual de instalação, no passo de instalar os módulos, diz o que fazer. Não cite preço nem link de compra: você não tem.
 
-- **Módulo gratuito (Loja, Produtos)**: oriente a instalar; não caia no caminho manual. Se ele preferir seguir sem o módulo, aí sim, o modo guiado. O que der para adiantar no Guia, ofereça nesta mesma conversa: a Ficha da loja, por exemplo, fica gravada e a montagem parte dela.
+- **Módulo gratuito (Loja, Produtos)**: oriente a instalar; não caia no caminho manual. Se ele preferir seguir sem o módulo, aí sim, o modo guiado. O que der para adiantar no Guia, ofereça nesta mesma conversa: a Ficha da loja, por exemplo, fica gravada e a montagem parte dela. Ao oferecer a Ficha, diga que ela precisa só do país de venda (e dos produtos, se ele já souber); nome da loja e dados da empresa entram depois e não são necessários agora.
 - **Módulo pago**: diga que é opcional; sem ele, a etapa se faz pelo caminho manual (skill `modo-guiado`), se ele quiser.
 
 ### 4. Fechar
