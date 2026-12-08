@@ -6,9 +6,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import {
-  ALERTA_SEM_SUCESSO_DIAS, ARQUIVO_REGRAS, ARQUIVO_REGRAS_ANTIGO, CATALOGO_ANTIGO, INTERVALO_CONFERENCIA_H, acharLojas, compararVersao, gravarAtualizacao, ler, lerAtualizacao, lerCandidatos, lerLoja, raizPlugin, registrarInstalacao, situarPasta, tabela, versaoPlugin,
+  ALERTA_SEM_SUCESSO_DIAS, resumoParticularidades, ARQUIVO_REGRAS, ARQUIVO_REGRAS_ANTIGO, CATALOGO_ANTIGO, INTERVALO_CONFERENCIA_H, acharLojas, compararVersao, gravarAtualizacao, ler, lerAtualizacao, lerCandidatos, lerLoja, raizPlugin, registrarInstalacao, situarPasta, tabela, versaoPlugin,
 } from "./lib/comum.mjs";
-import { gravarBase, gravarIgnorar, guardarRegras } from "./instalar.mjs";
+import { gravarBase, gravarIgnorar } from "./instalar.mjs";
 
 const LIMITE_LOJAS = 12;
 const linhas = [];
@@ -47,8 +47,8 @@ try {
     const cmp = compararVersao(gravada, versao);
     if (cmp < 0 || faltaRegras || faltaBase) {
       try {
+        // Sem commit aqui (D257): o arquivo de regras entra no git com o próximo "guardar".
         gravarBase(pl);
-        guardarRegras(pl, versao);
         gravarIgnorar(pl);
         const motivo = cmp < 0 ? `de ${gravada || "(sem versão)"} para ${versao}` : faltaRegras ? "o arquivo de regras faltava" : "a base faltava";
         registrarInstalacao(pl, "Base e regras gravadas de novo pelo início da conversa", "ok", motivo);
@@ -116,11 +116,12 @@ try {
       linhas.push(`Lojas (${lojas.length}):`);
       for (const j of lojas.slice(0, LIMITE_LOJAS)) {
         const e = j.etapaAtual;
-        const etapa = e ? `etapa ${e.n} ${e.nome}, ${e.situacao}` : "todas as etapas prontas";
+        const paralelas = j.paralelas.length ? ` (em paralelo, sem travar: ${j.paralelas.map((p) => `etapa ${p.n} ${p.nome}, ${p.situacao}`).join("; ")})` : "";
+        const etapa = (e ? `etapa ${e.n} ${e.nome}, ${e.situacao}` : "todas as etapas prontas") + paralelas;
         const pend = `${j.aFazer.length} pendência(s) a fazer, ${j.esperaUsuario.length} espera(m) o usuário`;
         const ficha = j.faltaMinima.length ? " · Ficha mínima incompleta" : "";
         const prox = j.estado.proximo ? ` · próximo: ${j.estado.proximo.slice(0, 140)}` : "";
-        const part = j.particularidades.length ? ` · particularidades.md: ${j.particularidades.slice(0, 5).map((x) => x.slice(0, 50)).join(", ")}${j.particularidades.length > 5 ? ` e mais ${j.particularidades.length - 5}` : ""}` : "";
+        const part = j.particularidades.length ? ` · particularidades.md (${j.particularidades.length}): ${resumoParticularidades(j.particularidades)}` : "";
         linhas.push(`- ${j.slug} (${j.nome.slice(0, 60)}): ${etapa} · ${pend}${ficha}${prox}${part}`);
       }
       if (lojas.length > LIMITE_LOJAS) linhas.push(`- e mais ${lojas.length - LIMITE_LOJAS} loja(s).`);

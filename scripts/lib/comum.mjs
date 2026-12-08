@@ -15,6 +15,8 @@ export const ARQUIVO_REGRAS = join(".claude", "rules", "maquina-euro.md");
 export const CATALOGO_ANTIGO = "rota-euro";
 export const ARQUIVO_REGRAS_ANTIGO = join(".claude", "rules", "rota-euro.md");
 export const VAZIO = "(a preencher)";
+// Etapas que não travam as seguintes (base/trilha.md, "Como ler").
+export const ETAPAS_QUE_NAO_TRAVAM = [5, 7];
 
 // Valores com que toda Ficha nasce (padrão do produto, D123 e D204). O usuário pode trocar depois.
 // O cupom de boas-vindas também é padrão (10%), mas o código é escrito pelo agente no idioma da loja, quando o país é conhecido.
@@ -221,7 +223,11 @@ export function lerLoja(pastaLoja) {
   })).filter((p) => p.item && !/^<.*>$/.test(p.item));
   const faltaMinima = FICHA_MINIMA.filter((c) => !preenchido(ficha[c]));
   const faltaResto = FICHA_CAMPOS.filter((c) => !FICHA_MINIMA.includes(c) && !preenchido(ficha[c]));
-  const atual = trilha.find((e) => e.n >= 1 && e.situacao !== "pronta" && e.situacao !== "pulada") || null;
+  // Etapa atual: a primeira aberta a partir da 1, sem contar as que não travam as seguintes (5 e 7, trilha.md).
+  // Se só elas estão abertas, a atual é a primeira delas. As abertas que ficaram para trás vão em "paralelas".
+  const aberta = (e) => e.n >= 1 && e.situacao !== "pronta" && e.situacao !== "pulada";
+  const atual = trilha.find((e) => aberta(e) && !ETAPAS_QUE_NAO_TRAVAM.includes(e.n)) || trilha.find(aberta) || null;
+  const paralelas = trilha.filter((e) => aberta(e) && e !== atual && ETAPAS_QUE_NAO_TRAVAM.includes(e.n) && (!atual || e.n < atual.n));
   const nomeFicha = preenchido(ficha["Nome da loja"]) ? ficha["Nome da loja"] : "";
   return {
     pasta: pastaLoja,
@@ -241,6 +247,7 @@ export function lerLoja(pastaLoja) {
     },
     trilha,
     etapaAtual: atual,
+    paralelas,
     pendencias,
     aFazer: pendencias.filter((p) => p.situacao === "a fazer"),
     esperaUsuario: pendencias.filter((p) => p.situacao === "a fazer" && p.espera === "usuário"),
@@ -257,12 +264,59 @@ export function lerLoja(pastaLoja) {
 export function lerParticularidades(pastaLoja) {
   const texto = ler(join(pastaLoja, "particularidades.md"));
   const itens = [];
-  for (const bloco of texto.split(/^### /m).slice(1)) {
-    const titulo = bloco.split("\n")[0].trim();
-    if (!titulo || /^<.*>$/.test(titulo) || /^- Saiu em /mi.test(bloco)) continue;
-    itens.push(titulo);
-  }
+  let grupo = "";
+  const linhas = texto.split("\n");
+  linhas.forEach((linha, i) => {
+    const g = linha.match(/^## (.+)$/);
+    if (g) grupo = g[1].trim();
+    const t = linha.match(/^### (.+)$/);
+    if (!t) return;
+    const titulo = t[1].trim();
+    const fim = linhas.findIndex((l, k) => k > i && /^#{2,3} /.test(l));
+    const corpo = linhas.slice(i + 1, fim < 0 ? linhas.length : fim).join("\n");
+    if (!titulo || /^<.*>$/.test(titulo) || /^- Saiu em /mi.test(corpo)) return;
+    itens.push({ grupo, titulo });
+  });
   return itens;
+}
+
+/** Encurta um título sem cortar palavra nem deixar parêntese aberto. */
+export function encurtar(texto, max = 60) {
+  const t = String(texto || "").trim();
+  if (t.length <= max) return t;
+  let c = t.slice(0, max + 1);
+  c = c.slice(0, Math.max(c.lastIndexOf(" "), Math.floor(max / 2))).trim();
+  const abre = c.lastIndexOf("(");
+  if (abre >= 0 && c.indexOf(")", abre) < 0) c = c.slice(0, abre).trim();
+  return c.replace(/[\s,;:·–-]+$/, "") + "…";
+}
+
+/**
+ * As particularidades numa linha: todos os títulos, curtos, por grupo. Se não cabem no limite, a contagem por grupo,
+ * com os títulos de "Outros cuidados" (onde ficam as regras de operação) enquanto couberem.
+ */
+export function resumoParticularidades(itens, limite = 700) {
+  if (!itens.length) return "";
+  const grupos = new Map();
+  for (const i of itens) {
+    if (!grupos.has(i.grupo)) grupos.set(i.grupo, []);
+    grupos.get(i.grupo).push(i.titulo);
+  }
+  const cheio = [...grupos].map(([g, ts]) => `${g || "sem grupo"}: ${ts.map((t) => encurtar(t, 45)).join("; ")}`).join(" | ");
+  if (cheio.length <= limite) return cheio;
+  const contagem = [...grupos].map(([g, ts]) => `${g || "sem grupo"} ${ts.length}`).join(", ");
+  const outros = grupos.get("Outros cuidados") || [];
+  let txt = contagem;
+  if (outros.length) {
+    const lista = [];
+    for (const t of outros) {
+      const prox = [...lista, encurtar(t, 40)].join("; ");
+      if (`${contagem} | Outros cuidados: ${prox}`.length > limite) break;
+      lista.push(encurtar(t, 40));
+    }
+    if (lista.length) txt += ` | Outros cuidados: ${lista.join("; ")}${lista.length < outros.length ? `; e mais ${outros.length - lista.length}` : ""}`;
+  }
+  return txt;
 }
 
 /** Subpastas da pasta das lojas que têm loja.md (um nível abaixo). */

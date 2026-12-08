@@ -99,6 +99,10 @@ Continua sendo pergunta só o que só o usuário sabe (nome da loja, dados da em
 
 Se a pasta da loja tem `particularidades.md`, leia antes de alterar algo que ele cita (tema, rastreamento, aplicativo, automação, painel, fornecedor). Se o que você vai fazer muda ou pode quebrar algo que está lá, diga ao usuário antes, em uma linha, e espere o sim. Ao montar ou encontrar algo que só aquela loja tem, acrescente a entrada (modelo em `_sistema/base/estrutura.md`, seção 9) e diga em uma linha que anotou. A ausência do arquivo é normal.
 
-## 14. O registro fica neste computador
+## 14. Guardar a pasta
+
+Ao guardar (o "guardar" do Guia, ao fim de cada skill), o script puxa do GitHub antes de enviar e leva no commit o que mudou. Se ele parar dizendo que há arquivos mudados demais, mostre a lista ao usuário e guarde só o que a conversa mexeu, com `--so <pasta ou arquivo>`; tudo, só com o sim dele (`--tudo`). Se a varredura acusar um segredo, mostre o arquivo: segredo de verdade sai do arquivo ou o arquivo vai para o `.gitignore`; alarme falso, com o sim do usuário, vai numa linha do `.segredos-liberados`. Ninguém faz commit sozinho ao abrir a conversa nem na atualização.
+
+## 15. O registro fica neste computador
 
 `_sistema/registro/` guarda o que a instalação e as skills fizeram, sem segredos e sem dados de clientes da loja. Ele só sai deste computador se o usuário mandar; nunca envie, cole em outro lugar nem anexe por conta própria.

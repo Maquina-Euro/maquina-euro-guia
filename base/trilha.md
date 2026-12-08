@@ -22,7 +22,7 @@ O Guia situa a loja pela tabela "Trilha" do `loja.md` e confere com a evidência
 
 Como ler:
 
-- **Etapa atual**: a primeira que não está pronta nem pulada, a partir da 1.
+- **Etapa atual**: a primeira que não está pronta nem pulada, a partir da 1, sem contar a 5 e a 7 (veja abaixo). Se só a 5 ou a 7 estão abertas, a atual é a primeira delas. A 5 ou a 7 abertas atrás da etapa atual aparecem como "em paralelo".
 - A etapa 0 não trava as seguintes: quem já tem loja ou produto pula. Ela é a única que anda antes de existir loja: nesse caso a evidência é o `candidatos.md` da pasta das lojas, e a Ficha parte do país e do tipo de loja gravados nele.
 - As etapas 5 e 7 não travam as seguintes. A 6 trava a 9: não se anuncia loja com senha. A 8 vem antes da 9.
 - Sem evidência, a resposta é "não conferi", seguida de uma pergunta ao usuário. Não conclua que algo foi feito porque etapas seguintes existem.

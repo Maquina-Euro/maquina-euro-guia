@@ -20,7 +20,7 @@ Fale com o usuário em português simples. Ele pode nunca ter usado um terminal:
 ## O que grava
 
 - `_sistema/base/` (base do produto), `.claude/rules/maquina-euro.md` (regras), `_sistema/registro/` (registro), `.gitignore`, `candidatos.md`.
-- O git da pasta, com o primeiro commit.
+- O git da pasta, com o primeiro commit. Se a pasta já é um repositório, nenhum commit.
 - Com o sim do usuário: um repositório **privado** na conta dele do GitHub, com a cópia da pasta.
 
 ## O que fica com o usuário
@@ -65,11 +65,19 @@ Se a pasta atual for a pasta pessoal inteira, a pasta de uma loja ou uma subpast
 
 ### 3. Preparar a pasta
 
+Se a pasta já tem arquivos (outra pasta de lojas, um repositório com trabalho de antes), mostre antes o que a instalação vai gravar, sem gravar nada, e conte ao usuário em poucas linhas o que é criado, o que é regravado e o que fica como está:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/instalar.mjs" . --plano
+```
+
 Depois do sim:
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/scripts/instalar.mjs" .
 ```
+
+Para levar ao produto uma pasta que já existe (migração) ou para ensaiar sem tocar em nada fora dela, use `--so-pasta`: grava só dentro da pasta, não confere o `gh` nem o `shopify` e não lê os plugins instalados (os padrões por tipo de loja chegam pelo gancho da base na conversa seguinte). As ferramentas se conferem depois, com "Continue a instalação".
 
 Conte o resultado em poucas frases simples, sem enfeitar e sem repetir os termos técnicos de cada linha (eles ficam no registro): o que ficou pronto, o que ficou para depois e o que falhou. A linha dos padrões por tipo de loja e por país como "pulado" é normal para quem ainda não tem módulo e não é problema: diga só que eles chegam junto com o primeiro módulo. Se algo falhou, mostre a mensagem exata e diga o que fazer; a mensagem já ficou no registro.
 

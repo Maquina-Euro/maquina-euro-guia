@@ -18,7 +18,7 @@ A lista de plugins instalados e a versão gravada na pasta das lojas, pelo scrip
 
 - Os plugins do catálogo, na versão nova (quem grava é o Claude Code).
 - `_sistema/base/` e `.claude/rules/maquina-euro.md`, de novo, com a versão nova.
-- Um commit só com o arquivo de regras, quando ele mudou e a pasta tem git. O commit fica neste computador; nada é enviado ao GitHub.
+- Nenhum commit: o arquivo de regras regravado entra no git junto com o próximo "guardar" (o início da conversa e a atualização automática também não fazem commit).
 - Linhas no registro da instalação e a linha no registro de uso.
 
 ## O que fica com o usuário

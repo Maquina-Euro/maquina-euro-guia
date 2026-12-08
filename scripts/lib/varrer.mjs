@@ -28,7 +28,8 @@ export function varrer(arquivos) {
       if (statSync(arquivo).size > 1024 * 1024) continue;
       const bruto = readFileSync(arquivo);
       if (bruto.subarray(0, 4096).includes(0)) continue; // binário
-      texto = bruto.toString("utf8");
+      // Imagem ou fonte embutida no texto (data:...;base64,...) não é segredo e dá alarme falso (D256).
+      texto = bruto.toString("utf8").replace(/data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, "data:base64");
     } catch {
       continue;
     }

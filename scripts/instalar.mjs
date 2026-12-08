@@ -1,8 +1,12 @@
 // Guia: prepara a pasta das lojas. Não fala com a internet e não mexe em nenhuma loja.
-// Uso: node instalar.mjs <pasta-das-lojas> [--so-base] [--sem-git]
-//   --so-base  grava de novo só a base e as regras (usado na atualização e pelo gancho de início)
-//   --sem-git  não inicia o git nem faz commit
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+// Uso: node instalar.mjs <pasta-das-lojas> [--plano] [--so-pasta] [--so-base] [--sem-git]
+//   --plano     só diz o que a instalação gravaria nesta pasta (arquivo por arquivo) e o que rodaria; não grava nada
+//   --so-pasta  grava só dentro da pasta: sem conferir as ferramentas (gh, shopify) e sem ler os plugins instalados
+//               (os padrões por tipo de loja chegam pelo gancho da base na conversa seguinte). Para ensaio e migração.
+//   --so-base   grava de novo só a base e as regras (usado na atualização e pelo gancho de início). Nunca faz commit:
+//               o arquivo de regras vai para o git junto com o próximo "guardar" (D257)
+//   --sem-git   não inicia o git nem faz commit
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { basename, join, resolve, dirname, sep } from "node:path";
 import { homedir, userInfo, platform } from "node:os";
@@ -40,21 +44,30 @@ export function gravarBase(pastaLojas) {
   return versao;
 }
 
-/**
- * Guarda num commit o arquivo de regras, que é do produto e fica no git da pasta. Só esse arquivo entra no commit,
- * nada é enviado ao GitHub. Devolve "" quando não havia o que guardar.
- */
-export function guardarRegras(pastaLojas, versao) {
-  if (!existsSync(join(pastaLojas, ".git")) || !gitDisponivel()) return "";
-  const git = (...a) => rodar("git", ["-C", pastaLojas, ...a]);
-  if (resolve(git("rev-parse", "--show-toplevel").saida || "") !== resolve(pastaLojas)) return "";
-  // O arquivo antigo entra só se o git o conhece (apagado agora); senão o commit recusaria o caminho.
-  const antigo = git("ls-files", "--", ARQUIVO_REGRAS_ANTIGO).saida ? [ARQUIVO_REGRAS_ANTIGO] : [];
-  const arquivos = [ARQUIVO_REGRAS, ...antigo];
-  if (!git("status", "--porcelain", "--", ...arquivos).saida) return "";
-  git("add", "-A", "--", ...arquivos);
-  const c = git("commit", "-m", `Regras do produto atualizadas (Guia ${versao})`, "--", ...arquivos);
-  return c.ok ? "ok" : "falhou";
+/** Arquivos do produto que ficam no git da pasta e entram em todo "guardar" (D257). */
+export const ARQUIVOS_DO_PRODUTO = [ARQUIVO_REGRAS, ARQUIVO_REGRAS_ANTIGO, ".gitignore"];
+
+/** O que a instalação gravaria, sem gravar nada (--plano). */
+function plano(pastaLojas, a) {
+  const l = [];
+  const st = (rel) => (existsSync(join(pastaLojas, rel)) ? "regrava (é do produto)" : "cria");
+  const mantem = (rel) => (existsSync(join(pastaLojas, rel)) ? "mantém como está" : "cria");
+  l.push(`Pasta: ${pastaLojas}`);
+  l.push(`- _sistema/base/: ${st(join("_sistema", "base"))} (regras, estrutura, trilha)`);
+  l.push(`- ${ARQUIVO_REGRAS}: ${st(ARQUIVO_REGRAS)}${existsSync(join(pastaLojas, ARQUIVO_REGRAS_ANTIGO)) ? `; apaga ${ARQUIVO_REGRAS_ANTIGO}` : ""}`);
+  l.push(`- _sistema/versao-guia.txt e _sistema/registro/instalacao.md: ${st(join("_sistema", "versao-guia.txt"))}`);
+  l.push(`- _sistema/registro/uso.md: ${mantem(join("_sistema", "registro", "uso.md"))}`);
+  l.push(`- .gitignore: ${existsSync(join(pastaLojas, ".gitignore")) ? "acrescenta ou troca só o bloco do produto; o resto fica" : "cria"}`);
+  l.push(`- candidatos.md: ${mantem("candidatos.md")}`);
+  const ehRepo = existsSync(join(pastaLojas, ".git"));
+  if (a["sem-git"]) l.push("- Git: nada (--sem-git)");
+  else if (ehRepo) {
+    const pendentes = gitDisponivel() ? rodar("git", ["-C", pastaLojas, "status", "--porcelain"]).saida.split("\n").filter(Boolean).length : 0;
+    l.push(`- Git: a pasta já é repositório; nenhum commit nem envio${pendentes ? ` (há ${pendentes} arquivo(s) com mudança de antes, que ficam como estão)` : ""}`);
+  } else l.push("- Git: inicia o repositório e faz o primeiro commit com o que está na pasta (sem mídia nem segredos)");
+  l.push(a["so-pasta"] ? "- Fora da pasta: nada (--so-pasta)" : "- Fora da pasta: confere as ferramentas (git, gh e a conta do GitHub, shopify) e copia os padrões do plugin de base, se instalado");
+  l.push("Nada foi gravado.");
+  return l.join("\n") + "\n";
 }
 
 /** O git de verdade está instalado? No macOS, o atalho da Apple abre uma janela se as ferramentas faltam. */
@@ -97,7 +110,7 @@ function prepararGit(pastaLojas) {
   const jaEra = git("rev-parse", "--is-inside-work-tree").ok;
   if (jaEra) {
     const topo = git("rev-parse", "--show-toplevel").saida;
-    if (resolve(topo) !== pastaLojas) return ["adiado", `a pasta está dentro de outro repositório (${topo}); nada foi iniciado`];
+    if (realpathSync(resolve(topo)) !== realpathSync(pastaLojas)) return ["adiado", `a pasta está dentro de outro repositório (${topo}); nada foi iniciado`];
     return ["ok", "a pasta já era um repositório; nenhum commit feito pela instalação"];
   }
   const ini = git("init", "-b", "main");
@@ -172,12 +185,15 @@ async function principal() {
     process.exit(2);
   }
 
+  if (a.plano) {
+    process.stdout.write(plano(pastaLojas, a));
+    return;
+  }
+
   if (a["so-base"]) {
     const v = gravarBase(pastaLojas);
     passo("Base e regras gravadas de novo", "ok", `Guia ${v}`);
     if (existsSync(join(pastaLojas, ".gitignore"))) gravarIgnorar(pastaLojas);
-    const g = guardarRegras(pastaLojas, v);
-    if (g) passo("Regras guardadas no git desta pasta", g, "só neste computador; nada foi enviado");
     const t = trocaDeCatalogo(pastaLojas);
     if (t) passo("Troca para o catálogo novo", "ok", t);
     process.stdout.write(linhas.join("\n") + "\n");
@@ -187,7 +203,8 @@ async function principal() {
   mkdirSync(join(pastaLojas, "_sistema", "registro"), { recursive: true });
   passo("Pasta das lojas", "ok", pastaLojas);
   // As ferramentas do computador entram no registro, para quem for ajudar depois saber o que havia na hora.
-  try {
+  if (a["so-pasta"]) passo("Ferramentas do computador", "pulado", "--so-pasta: gh e shopify não foram conferidos");
+  else try {
     const { conferir } = await import("./conferir.mjs");
     for (const i of conferir()) registrarInstalacao(pastaLojas, `Ferramenta: ${i.nome}`, i.situacao === "ok" ? "ok" : i.nome === "Git" ? "falhou" : "adiado", i.detalhe);
   } catch {
@@ -223,7 +240,8 @@ async function principal() {
   if (a["sem-git"]) passo("Git", "pulado", "pedido na chamada");
   else passo("Git", ...prepararGit(pastaLojas));
 
-  passo("Padrões por tipo de loja e por país", ...baseReservada(pastaLojas));
+  if (a["so-pasta"]) passo("Padrões por tipo de loja e por país", "pulado", "--so-pasta: chegam pelo gancho da base na próxima conversa, se houver módulo instalado");
+  else passo("Padrões por tipo de loja e por país", ...baseReservada(pastaLojas));
 
   process.stdout.write(linhas.join("\n") + "\n");
   process.stdout.write(`\nRegistro: ${join(pastaLojas, "_sistema", "registro", "instalacao.md")}\n`);
