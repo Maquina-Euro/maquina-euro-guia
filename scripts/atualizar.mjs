@@ -215,6 +215,7 @@ resumo = {
     })
     .filter(Boolean),
 };
+if (troca && !resumo.versoes.length) resumo.versoes = [`módulos passados para o catálogo ${CATALOGO}`];
 // No modo automático, o registro da instalação só ganha uma linha quando algo mudou; falha fica em _sistema/atualizacao.json.
 if (pasta && automatico && mudou) registrarInstalacao(pasta, "Atualização automática", "ok", (resumo.versoes.join("; ") || "troca de catálogo") + (falhas ? " (com falha em parte; ver _sistema/atualizacao.json)" : ""));
 if (troca) diz("\nO produto agora se chama Máquina Euro, e os módulos vêm do catálogo novo. Abra uma conversa nova para usar a versão nova.");
