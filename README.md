@@ -7,7 +7,7 @@ O Guia faz parte do Ecomm Global - Rota Euro. Ele prepara a pasta das suas lojas
 Siga o manual de instalação do Ecomm Global - Rota Euro. Em resumo, com o Claude Code, o Git e o Node instalados:
 
 ```
-claude plugin marketplace add https://github.com/Ecomm-Global/rota-euro-catalogo.git
+claude plugin marketplace add https://github.com/Maquina-Euro/rota-euro-catalogo.git
 claude plugin install guia@rota-euro
 ```
 

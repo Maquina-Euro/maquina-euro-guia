@@ -272,7 +272,7 @@ Arquivos do módulo Tráfego. Sem ele as pastas não existem, e isso é normal. 
 | `marketing/campanhas.md` | A lista dos testes e a situação de cada um |
 | `dados/painel/anuncios-<data>.json` | O que foi lido nas contas de anúncio para uma revisão |
 | `dados/painel/pedidos.json` | Os pedidos da loja resumidos por dia, produto e campanha de origem |
-| `marketing/resumos/<data>.md` | A revisão da semana. Arquivo com `-exemplo` no nome é ensaio com dados inventados e não conta como revisão |
+| `marketing/resumos/<data>.md` | A revisão dos anúncios. Arquivo com `-exemplo` no nome é ensaio com dados inventados e não conta como revisão |
 | `marketing/estrategia.md` | O plano do mês: proposta e, depois, a aprovação do usuário com a data. Num mês novo, o plano anterior vira poucas linhas na seção "Meses anteriores" |
 | `marketing/aprendizados.md` | Uma linha datada por aprendizado das revisões e dos planos (o que vendeu, o que não vendeu, onde o funil quebrou). Os Criativos leem antes de montar peças |
 

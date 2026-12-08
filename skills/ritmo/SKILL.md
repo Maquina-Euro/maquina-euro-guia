@@ -1,6 +1,6 @@
 ---
 name: ritmo
-description: Mostra o que se repete na operação das lojas e está atrasado, vence nesta semana ou está em dia (revisão da semana, plano do mês, atendimento, envios, cópia no GitHub, arquivo de estado, atualização do produto). Só aponta; não executa. Use para "o que faço hoje", "o que está atrasado", "o que vence esta semana".
+description: Mostra o que se repete na operação das lojas e está atrasado, vence nesta semana ou está em dia (revisão dos anúncios, plano do mês, atendimento, envios, cópia no GitHub, arquivo de estado, atualização do produto). Só aponta; não executa. Use para "o que faço hoje", "o que está atrasado", "o que vence esta semana".
 allowed-tools: Bash(node *)
 ---
 
@@ -35,7 +35,7 @@ Escolher o que fazer primeiro.
 ## Como trabalha
 
 1. Para cada loja, percorra a tabela do ritmo e classifique cada linha: **atrasado**, **vence nesta semana**, **em dia** ou **não se aplica**.
-2. Loja que ainda não anuncia não tem atraso de anúncio: não acuse revisão da semana nem plano do mês numa loja sem campanha. Loja com senha não tem atraso de atendimento nem de envio.
+2. Loja que ainda não anuncia não tem atraso de anúncio: não acuse revisão dos anúncios nem plano do mês numa loja sem campanha. Loja com senha não tem atraso de atendimento nem de envio.
 3. As linhas da pasta inteira saem da coleta: arquivos sem commit, pasta sem cópia no GitHub, base atrás do Guia instalado, pendências concluídas esperando faxina, estado defasado.
 4. Sem evidência, a linha vai para "Não conferi". Não deduza.
 

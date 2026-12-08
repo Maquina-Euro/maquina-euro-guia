@@ -81,7 +81,7 @@ export function coletarLoja(pastaLoja) {
   folha("Plano do mês", join(pastaLoja, "marketing", "estrategia.md"));
   folha("Campanhas", join(pastaLoja, "marketing", "campanhas.md"));
   // Só a revisão de verdade (<data>.md); o ensaio com dados de exemplo leva "-exemplo" no nome e não entra no painel.
-  folha("Resumo da semana", maisRecente(join(pastaLoja, "marketing", "resumos"), /^\d{4}-\d{2}-\d{2}\.md$/));
+  folha("Última revisão dos anúncios", maisRecente(join(pastaLoja, "marketing", "resumos"), /^\d{4}-\d{2}-\d{2}\.md$/));
   // Módulo Operação: o que o fornecedor (etapa 7) e o atendimento (etapa 10) deixam na pasta da loja.
   folha("Fornecedor: condições", join(pastaLoja, "dados", "fornecedor", "condicoes.md"));
   folha("Fornecedor: custos reais", join(pastaLoja, "dados", "fornecedor", "custos.md"));

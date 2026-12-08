@@ -18,7 +18,7 @@ O Guia situa a loja pela tabela "Trilha" do `loja.md` e confere com a evidência
 | 7 | Fornecedor | Operação | cotacao-e-envios | O estado cita como os pedidos chegam ao fornecedor; depois da primeira venda, há cotação dos produtos vendidos (`dados/fornecedor/custos.md`) e o custo real está na ficha de oferta |
 | 8 | Medição | Tráfego | rastreamento | O estado cita a compra de teste chegando nas plataformas de anúncio e qual reforço de rastreamento foi escolhido |
 | 9 | Primeira campanha | Criativos e Tráfego | criativos, plano-de-campanha | Há um plano de campanha aprovado, os criativos dela e a campanha criada |
-| 10 | Operação | Tráfego e Operação | revisao-da-semana, plano-do-mes, atender-clientes | Existe o resumo da semana anterior, o plano do mês corrente está aprovado e o atendimento está configurado (`atendimento/regras.md` com as decisões do usuário e os modelos de resposta) |
+| 10 | Operação | Tráfego e Operação | revisao-dos-anuncios, plano-do-mes, atender-clientes | Existe uma revisão dos anúncios dos últimos 4 dias, o plano do mês corrente está aprovado e o atendimento está configurado (`atendimento/regras.md` com as decisões do usuário e os modelos de resposta) |
 
 Como ler:
 
@@ -137,18 +137,18 @@ Com o módulo Tráfego, a skill `rastreamento` anota as contas, conduz a instala
 2. Fazer a conta do produto: preço, custo, e quanto se pode gastar para vender uma unidade. O custo e as taxas são informados pelo usuário.
 3. Olhar os anúncios de quem vende o mesmo produto, para inspirar e nunca copiar.
 4. Produzir os criativos.
-5. Montar a campanha, com nomes e UTMs, e criar pausada. A primeira é no Google; a Meta entra quando a oferta fecha sete dias no lucro.
+5. Montar a campanha, com nomes e UTMs, e criar pausada. Google ou Meta, por onde o usuário preferir; o Google é só uma sugestão, não uma ordem.
 6. Ativar é do usuário, e o orçamento é ele quem define.
 
 Com o módulo Criativos, a skill `criativos` pesquisa os anúncios de quem vende o mesmo produto, monta a matriz de peças, produz e monta os formatos e escreve os textos. Com o módulo Tráfego, a skill `plano-de-campanha` confere se a loja está pronta, faz a conta do teste, escreve o plano com o endereço de cada anúncio, cria a campanha pausada com o sim do usuário e lê de volta o que ficou na conta. Ativar, pausar e mudar orçamento continuam sendo do usuário.
 
 ### Etapa 10: Operação
 
-1. Toda semana: ler gasto e vendas de cada campanha em 3, 7, 14 e 30 dias, comparar o custo por pedido com o que o produto aguenta pagar e decidir o que cortar, manter e aumentar. As mudanças nas campanhas são do usuário.
+1. A cada 3 ou 4 dias, no máximo: ler cada campanha e cada anúncio (gasto, vendas, idade e gênero, posicionamento, criativo e funil), comparar o custo por pedido com o que o produto aguenta pagar e decidir o que ajustar, cortar, duplicar e aumentar. Entre uma revisão e outra, uma olhada rápida para ver se está tudo bem. As mudanças nas campanhas são do usuário.
 2. Todo mês: rever metas, produtos em foco e o plano do mês seguinte. A meta sai da conta do produto; a verba é do usuário.
 3. Todo dia com loja aberta: responder clientes e acompanhar envios.
 
-Com o módulo Tráfego, a skill `revisao-da-semana` lê as contas de anúncio e os pedidos da loja, calcula e entrega as sugestões pelas regras do método; a skill `plano-do-mes` junta produtos, testes, revisões e candidatos e propõe a meta e o que testar. Nenhuma das duas muda campanha: sugerem, e o usuário decide.
+Com o módulo Tráfego, a skill `revisao-dos-anuncios` lê as contas de anúncio e os pedidos da loja, calcula e entrega as sugestões pelas regras do método; a skill `plano-do-mes` junta produtos, testes, revisões e candidatos e propõe a meta e o que testar. Nenhuma das duas muda campanha: sugerem, e o usuário decide.
 
 O atendimento, sem o módulo:
 
@@ -168,7 +168,7 @@ O que se repete depois que a loja abre. O Guia só aponta; quem faz é o módulo
 
 | Quando | O quê | Em dia quando | Módulo |
 |---|---|---|---|
-| toda semana, com campanha no ar | revisão dos anúncios | existe o resumo da semana anterior | Tráfego |
+| a cada 3 ou 4 dias, com campanha no ar | revisão dos anúncios | existe uma revisão dos últimos 4 dias | Tráfego |
 | todo mês, com campanha no ar | plano do mês | o plano do mês corrente está aprovado | Tráfego |
 | loja aberta | atendimento | nenhum caso aberto há dias no registro de atendimento (`atendimento/registro.md`) | Operação |
 | depois da primeira venda | envios e cotação | nenhum pedido pago sem envio há dias; produto vendido tem cotação (`dados/fornecedor/custos.md`) | Operação |
