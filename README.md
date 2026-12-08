@@ -1,14 +1,14 @@
 # Guia
 
-O Guia faz parte do Ecomm Global - Rota Euro. Ele prepara a pasta das suas lojas, cria a Ficha de cada loja, mostra em que etapa cada uma está e conduz o próximo passo.
+O Guia faz parte da Máquina Euro. Ele prepara a pasta das suas lojas, cria a Ficha de cada loja, mostra em que etapa cada uma está e conduz o próximo passo.
 
 ## Como instalar
 
-Siga o manual de instalação do Ecomm Global - Rota Euro. Em resumo, com o Claude Code, o Git e o Node instalados:
+Siga o manual de instalação da Máquina Euro. Em resumo, com o Claude Code, o Git e o Node instalados:
 
 ```
-claude plugin marketplace add https://github.com/Maquina-Euro/rota-euro-catalogo.git
-claude plugin install guia@rota-euro
+claude plugin marketplace add https://github.com/Maquina-Euro/maquina-euro-catalogo.git
+claude plugin install guia@maquina-euro
 ```
 
 Depois abra o Claude na pasta das suas lojas e diga: `Instale o Guia nesta pasta.`
@@ -24,7 +24,7 @@ Depois abra o Claude na pasta das suas lojas e diga: `Instale o Guia nesta pasta
 | "Me guia nesta etapa" | Caminho manual da etapa, um passo por vez |
 | "Abre o painel da loja" | Gera e abre a página da loja |
 | "Faxina" | Arruma o arquivo de estado da loja |
-| "Atualize o Rota Euro" | Busca a versão nova |
+| "Atualize a Máquina Euro" | Busca a versão nova |
 
 O Guia guarda um registro do que fez em `_sistema/registro/`, na sua pasta. Esse registro fica no seu computador e só sai dele se você mandar.
 

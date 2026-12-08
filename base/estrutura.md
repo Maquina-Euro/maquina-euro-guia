@@ -9,7 +9,7 @@ Uma pasta só, escolhida pelo usuário na instalação. A conversa abre sempre n
 ```
 <pasta das lojas>/
 ├── CLAUDE.md                     do usuário: regras da operação dele (opcional; o produto não mexe)
-├── .claude/rules/rota-euro.md    regras do produto (gravado pela instalação, regravado na atualização)
+├── .claude/rules/maquina-euro.md    regras do produto (gravado pela instalação, regravado na atualização)
 ├── .gitignore                    mídia, segredos e arquivos gerados ficam fora do git
 ├── candidatos.md                 produtos analisados antes de existir loja (etapa 0)
 ├── candidatos/                   a folha de análise de cada produto, o bloco como chegou e a página com as folhas
@@ -30,6 +30,7 @@ O nome da subpasta da loja é curto, em minúsculas, com letras, números e híf
 <loja>/
 ├── loja.md               arquivo de estado: Ficha, estado atual, trilha, pendências (modelo na seção 3)
 ├── historico.md          uma linha datada por etapa concluída, a mais recente embaixo
+├── particularidades.md   o que só esta loja tem e que quem for mexer nela precisa saber antes (seção 9); só existe se há o que escrever
 ├── painel.html           página que o usuário abre; gerada pelo Guia a partir do loja.md
 ├── candidatos.md         produtos analisados para esta loja (etapa 0), no formato da seção 5
 ├── candidatos/           a folha de análise de cada produto e a página com as folhas
@@ -46,6 +47,7 @@ O nome da subpasta da loja é curto, em minúsculas, com letras, números e híf
 | O quê | Quem cria | Quando |
 |---|---|---|
 | `loja.md`, `historico.md`, `painel.html` | Guia | Ao criar a Ficha da loja |
+| `particularidades.md` | Quem montar ou achar a primeira coisa que só esta loja tem (seção 9) | Na primeira particularidade; loja nova nasce sem ele |
 | `produtos/` | Módulo Produtos | No primeiro cadastro |
 | `tema/`, `dados/tema.json`, `dados/loja/`, `dados/lancamento/` | Módulo Loja | Na montagem e na conferência de lançamento |
 | `atendimento/`, `dados/fornecedor/` | Módulo Operação | Ao configurar atendimento ou fornecedor |
@@ -277,3 +279,35 @@ Arquivos do módulo Tráfego. Sem ele as pastas não existem, e isso é normal. 
 | `marketing/aprendizados.md` | Uma linha datada por aprendizado das revisões e dos planos (o que vendeu, o que não vendeu, onde o funil quebrou). Os Criativos leem antes de montar peças |
 
 A campanha de um anúncio é reconhecida nos pedidos pelo código que vai em `utm_campaign`, escrito no plano. Mudar o nome da campanha na conta não quebra a leitura; mudar o endereço final do anúncio, sim.
+
+## 9. `particularidades.md`
+
+O que só esta loja tem e que o próximo agente precisa saber antes de mexer nela: um painel próprio, um rastreamento próprio, um aplicativo fora dos sugeridos, uma automação, um ajuste de tema feito à mão, um combinado com o fornecedor. O que é igual em toda loja não entra: isso está na base. Os scripts do Guia leem os títulos `###`.
+
+Loja nova nasce sem o arquivo, e a ausência é normal. Ele nasce na primeira particularidade, criado por quem a montou ou a encontrou (uma skill ou a conversa), com o modelo abaixo; cada entrada nova é dita ao usuário em uma linha. Só entra o que existe de fato e foi visto ou dito pelo usuário. Sem senha, token ou dado de quem compra (regras 5 e 8). Quando uma particularidade deixa de existir, a entrada ganha "Saiu em AAAA-MM-DD" e fica, para quem ler depois saber o que houve.
+
+```markdown
+# Particularidades: <nome da loja>
+
+O que só esta loja tem. Leia antes de alterar algo que aparece aqui.
+
+## Painéis e páginas próprias
+
+## Rastreamento próprio
+
+## Aplicativos
+
+## Automações
+
+## Outros cuidados
+
+### <nome da coisa, debaixo do grupo dela>
+- O que é: <uma frase>
+- Por que importa: <o que quebra ou se perde se alguém mexer sem saber>
+- Como funciona: <onde fica (pasta, endereço, aplicativo), o que faz e como conferir que está funcionando>
+- Antes de mexer: <o que não pode mudar sem o sim do usuário, e o que conferir depois>
+- Desde: AAAA-MM-DD
+```
+
+Grupo sem entrada fica só com o título.
+

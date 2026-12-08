@@ -1,6 +1,6 @@
 ---
 name: atualizar
-description: Atualiza o Ecomm Global - Rota Euro neste computador. Busca a versão nova do catálogo, do Guia e de cada módulo instalado, e grava de novo a base e as regras na pasta das lojas. Use para "atualize o Rota Euro", "atualize o Guia", "tem versão nova?", "atualize os módulos".
+description: Atualiza a Máquina Euro neste computador. Busca a versão nova do catálogo, do Guia e de cada módulo instalado, e grava de novo a base e as regras na pasta das lojas. Use para "atualize a Máquina Euro", "atualize o Guia", "tem versão nova?", "atualize os módulos".
 allowed-tools: Bash(node *)
 ---
 
@@ -17,7 +17,7 @@ A lista de plugins instalados e a versão gravada na pasta das lojas, pelo scrip
 ## O que grava
 
 - Os plugins do catálogo, na versão nova (quem grava é o Claude Code).
-- `_sistema/base/` e `.claude/rules/rota-euro.md`, de novo, com a versão nova.
+- `_sistema/base/` e `.claude/rules/maquina-euro.md`, de novo, com a versão nova.
 - Um commit só com o arquivo de regras, quando ele mudou e a pasta tem git. O commit fica neste computador; nada é enviado ao GitHub.
 - Linhas no registro da instalação e a linha no registro de uso.
 
@@ -43,14 +43,17 @@ Abrir uma conversa nova depois da atualização: a versão nova só vale nas con
 
 3. Se houve versão nova, diga para ele abrir uma conversa nova. Se nada mudou, diga que já estava na última versão.
 
+   Se a saída começa com "Troca de catálogo", os módulos estavam instalados pelo catálogo de antes da troca de nome do produto. O script registra o catálogo novo, instala por ele cada módulo que a pessoa tinha e, com todos instalados, tira o catálogo antigo; a pasta das lojas não é tocada. Diga em uma linha que o produto agora se chama Máquina Euro, que os módulos são os mesmos, na versão nova, e que é para abrir uma conversa nova. Se a troca falhou, o script desfaz o que instalou e tudo continua como estava: mostre a mensagem exata e ofereça tentar de novo mais tarde.
+
 4. Mensagens que podem aparecer, e o que cada uma quer dizer:
 
    | Mensagem | O que é | O que fazer |
    |---|---|---|
    | `Repository not found` ou `Failed to clone repository` num módulo | A conta do GitHub conectada neste computador não tem acesso ao repositório daquele módulo | Conferir se o convite do módulo foi aceito no GitHub e se a conta conectada (`gh auth status`) é a da compra. O Guia e os outros módulos seguem funcionando |
-   | `Dependency "base@rota-euro" is not installed` | Falta aceitar o convite da base, que chega junto com os do curso (Base, Loja, Produtos e o pacote do curso) | Aceitar o convite da base no GitHub e pedir a atualização de novo |
+   | `Dependency "base@maquina-euro" is not installed` | Falta aceitar o convite da base, que chega junto com os do curso (Base, Loja, Produtos e o pacote do curso) | Aceitar o convite da base no GitHub e pedir a atualização de novo |
    | "O comando claude não foi encontrado" | O Claude Code de linha de comando não está instalado | Passo do comando `claude` no manual "Instalar no Mac" |
    | Falha de rede | Sem internet ou GitHub fora do ar | Tentar de novo mais tarde; nada foi mudado |
+   | "Uma atualização já está rodando neste computador" | A conferência automática (ou a troca de catálogo) está rodando em segundo plano | Esperar um ou dois minutos e pedir de novo |
 
    Mostre sempre a mensagem exata, como veio.
 
@@ -71,7 +74,7 @@ O início de cada conversa na pasta das lojas confere, no máximo uma vez por di
 
 ## O que não faz
 
-- Não instala módulo novo nem desinstala nada.
+- Não instala módulo novo nem desinstala nada. A exceção é a troca de catálogo, que instala pelo catálogo novo os mesmos módulos que a pessoa já tinha e tira os do catálogo antigo.
 - Não mexe em loja, Ficha, histórico nem registro.
 - Não resolve acesso a repositório: convite e login são do usuário.
 

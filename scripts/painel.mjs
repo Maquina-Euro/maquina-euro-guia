@@ -84,7 +84,7 @@ ${estilos()}
 <body>
 <div class="pagina larga">
   <div class="topo">
-    <div class="marca"><b>Ecomm Global</b><span class="rota">Rota Euro · BR <i>EU</i></span></div>
+    <div class="marca"><b>Código Euro</b><span class="rota">Máquina Euro · BR <i>EU</i></span></div>
     <button class="botao" type="button" id="tema" aria-label="Trocar entre escuro e claro">Versão clara</button>
   </div>
 
@@ -146,12 +146,12 @@ ${etapas}
     botao.textContent = claro ? "Versão escura" : "Versão clara";
   }
   var guardado = null;
-  try { guardado = localStorage.getItem("rota-euro-tema"); } catch (e) {}
+  try { guardado = localStorage.getItem("maquina-euro-tema"); } catch (e) {}
   aplicar(guardado === "claro");
   botao.addEventListener("click", function () {
     var claro = raiz.getAttribute("data-tema") !== "claro";
     aplicar(claro);
-    try { localStorage.setItem("rota-euro-tema", claro ? "claro" : "escuro"); } catch (e) {}
+    try { localStorage.setItem("maquina-euro-tema", claro ? "claro" : "escuro"); } catch (e) {}
   });
 })();
 </script>

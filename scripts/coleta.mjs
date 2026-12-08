@@ -75,6 +75,7 @@ export function coletarLoja(pastaLoja) {
   const folhas = [];
   const folha = (rotulo, arquivo) => arquivo && existsSync(arquivo) && folhas.push({ rotulo, arquivo: arquivo.replace(pastaLoja + "/", "") });
   folha("Histórico", join(pastaLoja, "historico.md"));
+  folha("Particularidades", join(pastaLoja, "particularidades.md"));
   const candidatos = lerCandidatos(pastaLoja);
   if (candidatos.total) folha(`Produtos analisados (${candidatos.total})`, join(pastaLoja, candidatos.pagina || "candidatos.md"));
   folha("Relatório de lançamento", maisRecente(join(pastaLoja, "dados", "lancamento")));
@@ -112,6 +113,7 @@ export function coletarLoja(pastaLoja) {
     aFazer: loja.aFazer,
     esperaUsuario: loja.esperaUsuario,
     concluidas: loja.concluidas,
+    particularidades: loja.particularidades,
     ultimaLinhaHistorico: ultimaHist.slice(0, 300),
     estadoDefasado: Boolean(loja.estado.atualizado && ultimaHist && ultimaHist.slice(2, 12) > loja.estado.atualizado),
     painel: existsSync(painel) ? { data: dataDe(painel), antigo: statSync(painel).mtimeMs < statSync(loja.arquivo).mtimeMs } : null,
@@ -157,6 +159,7 @@ function textoLoja(j) {
   if (j.aFazer.length > 12) l.push(`  ... e mais ${j.aFazer.length - 12}`);
   if (j.concluidas.length) l.push(`Concluídas esperando faxina: ${j.concluidas.length}`);
   l.push(`Próximo passo gravado: ${j.estado.proximo || "(nenhum)"}`);
+  l.push(j.particularidades.length ? `Particularidades (particularidades.md; ler antes de alterar algo que ele cita): ${j.particularidades.join("; ")}` : "Particularidades: nenhuma anotada");
   l.push(`Estado atual de ${j.estado.atualizado || "?"}${j.estadoDefasado ? " (mais antigo que o histórico: defasado)" : ""} · última linha do histórico: ${j.ultimaLinhaHistorico || "(vazio)"}`);
   l.push(j.painel ? `Painel: gerado em ${j.painel.data}${j.painel.antigo ? " (mais antigo que o loja.md: gerar de novo)" : ""}` : "Painel: ainda não gerado");
   if (j.candidatos.total) l.push(textoCandidatos(j.candidatos, "Candidatos da loja (etapa 0)"));

@@ -1,6 +1,6 @@
 ---
 name: situacao
-description: Diz onde cada loja está na trilha do Ecomm Global - Rota Euro, o que falta, o que espera o usuário e quais são os próximos passos, e encaminha o passo escolhido ao módulo certo ou ao modo guiado. Quando o pedido é de um módulo que não está instalado (por exemplo "monte a minha loja" ou "cadastre este produto" só com o Guia), diz qual módulo falta, se é gratuito ou pago e o comando para instalar. Não altera a loja. Use para "onde estou", "o que faço agora", "o que falta nesta loja", "situação das lojas", e para pedido de módulo que não está instalado.
+description: Diz onde cada loja está na trilha da Máquina Euro, o que falta, o que espera o usuário e quais são os próximos passos, e encaminha o passo escolhido ao módulo certo ou ao modo guiado. Quando o pedido é de um módulo que não está instalado (por exemplo "monte a minha loja" ou "cadastre este produto" só com o Guia), diz qual módulo falta, se é gratuito ou pago e o comando para instalar. Não altera a loja. Use para "onde estou", "o que faço agora", "o que falta nesta loja", "situação das lojas", e para pedido de módulo que não está instalado.
 allowed-tools: Bash(node *)
 ---
 
@@ -90,14 +90,14 @@ Vale também quando o usuário pede direto algo de um módulo que não está nes
 
 | Módulo | O que faz | Para quem tem o curso | Comando no Terminal |
 |---|---|---|---|
-| Loja | monta a loja, o tema com prévia, o e-mail da loja e a conferência de lançamento | gratuito | `claude plugin install curso@rota-euro` |
-| Produtos | cadastra os produtos e monta as ofertas | gratuito | `claude plugin install curso@rota-euro` |
-| Minerador | analisa produtos antes de escolher | pago, à parte | `claude plugin install minerador@rota-euro` |
-| Operação | fornecedor, envios e atendimento | pago, à parte | `claude plugin install operacao@rota-euro` |
-| Criativos | peças de anúncio | pago, à parte | `claude plugin install criativos@rota-euro` |
-| Tráfego | medição, campanhas e revisão | pago, à parte | `claude plugin install trafego@rota-euro` |
+| Loja | monta a loja, o tema com prévia, o e-mail da loja e a conferência de lançamento | gratuito | `claude plugin install curso@maquina-euro` |
+| Produtos | cadastra os produtos e monta as ofertas | gratuito | `claude plugin install curso@maquina-euro` |
+| Minerador | analisa produtos antes de escolher | pago, à parte | `claude plugin install minerador@maquina-euro` |
+| Operação | fornecedor, envios e atendimento | pago, à parte | `claude plugin install operacao@maquina-euro` |
+| Criativos | peças de anúncio | pago, à parte | `claude plugin install criativos@maquina-euro` |
+| Tráfego | medição, campanhas e revisão | pago, à parte | `claude plugin install trafego@maquina-euro` |
 
-O comando dos gratuitos instala de uma vez o pacote do curso: o Guia, a Base, a Loja e os Produtos. Para um módulo pago, o comando é o do módulo; quem comprou o pacote completo usa `claude plugin install completo@rota-euro`, que traz todos. Antes do comando, os convites do GitHub da compra precisam estar aceitos (o pacote do curso traz os da Base, da Loja, dos Produtos e o do próprio pacote).
+O comando dos gratuitos instala de uma vez o pacote do curso: o Guia, a Base, a Loja e os Produtos. Para um módulo pago, o comando é o do módulo; quem comprou o pacote completo usa `claude plugin install completo@maquina-euro`, que traz todos. Antes do comando, os convites do GitHub da compra precisam estar aceitos (o pacote do curso traz os da Base, da Loja, dos Produtos e o do próprio pacote).
 
 Diga, em poucas linhas: qual módulo faz o que ele pediu, que ele não está instalado, se é gratuito para quem tem o curso ou pago à parte, e o comando, num bloco para copiar no Terminal. Depois do comando, uma **conversa nova** nesta pasta (a conversa aberta antes não enxerga o módulo novo) e a mesma frase do pedido. Se o comando responder com erro, o manual de instalação, no passo de instalar os módulos, diz o que fazer. Não cite preço nem link de compra: você não tem.
 

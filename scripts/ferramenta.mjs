@@ -35,7 +35,7 @@ if (ja) {
 if (platform() !== "darwin") sair("Nesta versão, a instalação do programa do GitHub pelo Guia é só para o Mac. Em outros sistemas, siga o manual de instalação.");
 
 async function baixar(url) {
-  const r = await fetch(url, { headers: { "User-Agent": "rota-euro-guia", Accept: "application/octet-stream, application/json" }, redirect: "follow" });
+  const r = await fetch(url, { headers: { "User-Agent": "maquina-euro-guia", Accept: "application/octet-stream, application/json" }, redirect: "follow" });
   if (!r.ok) throw new Error(`o endereço respondeu ${r.status}`);
   return Buffer.from(await r.arrayBuffer());
 }

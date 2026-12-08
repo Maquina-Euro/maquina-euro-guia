@@ -1,6 +1,6 @@
 ---
 name: instalar
-description: Prepara a pasta das lojas do Ecomm Global - Rota Euro neste computador. Confere as ferramentas (Node, Git, GitHub), grava a base e as regras do produto, inicia o git e, com o sim do usuário, cria a cópia privada no GitHub. Use para "instale o Guia", "prepare a minha pasta de lojas", "continue a instalação", "a instalação parou".
+description: Prepara a pasta das lojas da Máquina Euro neste computador. Confere as ferramentas (Node, Git, GitHub), grava a base e as regras do produto, inicia o git e, com o sim do usuário, cria a cópia privada no GitHub. Use para "instale o Guia", "prepare a minha pasta de lojas", "continue a instalação", "a instalação parou".
 allowed-tools: Bash(node *)
 ---
 
@@ -19,7 +19,7 @@ Fale com o usuário em português simples. Ele pode nunca ter usado um terminal:
 
 ## O que grava
 
-- `_sistema/base/` (base do produto), `.claude/rules/rota-euro.md` (regras), `_sistema/registro/` (registro), `.gitignore`, `candidatos.md`.
+- `_sistema/base/` (base do produto), `.claude/rules/maquina-euro.md` (regras), `_sistema/registro/` (registro), `.gitignore`, `candidatos.md`.
 - O git da pasta, com o primeiro commit.
 - Com o sim do usuário: um repositório **privado** na conta dele do GitHub, com a cópia da pasta.
 

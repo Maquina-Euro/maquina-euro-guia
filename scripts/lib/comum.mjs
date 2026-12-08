@@ -5,8 +5,15 @@ import { fileURLToPath } from "node:url";
 import { homedir, platform } from "node:os";
 import { spawnSync } from "node:child_process";
 
-export const CATALOGO = "rota-euro";
-export const ARQUIVO_REGRAS = join(".claude", "rules", "rota-euro.md");
+export const CATALOGO = "maquina-euro";
+// Endereço do catálogo no GitHub (conta/repositório). Igual ao de ferramentas/entrega.json; o conferir.mjs da fonte confere.
+export const ENDERECO_CATALOGO = "Maquina-Euro/maquina-euro-catalogo";
+export const ARQUIVO_REGRAS = join(".claude", "rules", "maquina-euro.md");
+// Nomes de antes da troca para Máquina Euro (D251, D252). Só lidos, para levar quem já tinha o produto aos nomes novos:
+// o catálogo antigo (a atualização troca os módulos para o catálogo novo e o tira) e o arquivo de regras antigo (apagado
+// quando o novo é gravado, para as regras não valerem duas vezes).
+export const CATALOGO_ANTIGO = "rota-euro";
+export const ARQUIVO_REGRAS_ANTIGO = join(".claude", "rules", "rota-euro.md");
 export const VAZIO = "(a preencher)";
 
 // Valores com que toda Ficha nasce (padrão do produto, D123 e D204). O usuário pode trocar depois.
@@ -238,8 +245,24 @@ export function lerLoja(pastaLoja) {
     aFazer: pendencias.filter((p) => p.situacao === "a fazer"),
     esperaUsuario: pendencias.filter((p) => p.situacao === "a fazer" && p.espera === "usuário"),
     concluidas: pendencias.filter((p) => p.situacao === "feito" || p.situacao === "decidido"),
+    particularidades: lerParticularidades(pastaLoja),
     preenchido,
   };
+}
+
+/**
+ * O que só esta loja tem (estrutura.md, seção 9): os títulos "###" de particularidades.md, sem os que já saíram.
+ * Arquivo ausente ou sem entrada devolve lista vazia; a ausência é normal.
+ */
+export function lerParticularidades(pastaLoja) {
+  const texto = ler(join(pastaLoja, "particularidades.md"));
+  const itens = [];
+  for (const bloco of texto.split(/^### /m).slice(1)) {
+    const titulo = bloco.split("\n")[0].trim();
+    if (!titulo || /^<.*>$/.test(titulo) || /^- Saiu em /mi.test(bloco)) continue;
+    itens.push(titulo);
+  }
+  return itens;
 }
 
 /** Subpastas da pasta das lojas que têm loja.md (um nível abaixo). */

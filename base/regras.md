@@ -1,4 +1,4 @@
-# Regras do Ecomm Global - Rota Euro
+# Regras da Máquina Euro
 
 Valem em toda conversa aberta nesta pasta das lojas, para qualquer módulo. Este arquivo é do produto: a atualização do Guia grava de novo, então não edite aqui. O que for regra sua, da sua operação, escreva no `CLAUDE.md` desta pasta.
 
@@ -95,6 +95,10 @@ O produto serve a lojas de dropshipping montadas do jeito que o curso ensina. O 
 
 Continua sendo pergunta só o que só o usuário sabe (nome da loja, dados da empresa, o custo do produto) e o que a regra 1 exige. Usuário que quiser diferente do padrão pede, e aí vale o pedido dele.
 
-## 13. O registro fica neste computador
+## 13. Particularidades da loja
+
+Se a pasta da loja tem `particularidades.md`, leia antes de alterar algo que ele cita (tema, rastreamento, aplicativo, automação, painel, fornecedor). Se o que você vai fazer muda ou pode quebrar algo que está lá, diga ao usuário antes, em uma linha, e espere o sim. Ao montar ou encontrar algo que só aquela loja tem, acrescente a entrada (modelo em `_sistema/base/estrutura.md`, seção 9) e diga em uma linha que anotou. A ausência do arquivo é normal.
+
+## 14. O registro fica neste computador
 
 `_sistema/registro/` guarda o que a instalação e as skills fizeram, sem segredos e sem dados de clientes da loja. Ele só sai deste computador se o usuário mandar; nunca envie, cole em outro lugar nem anexe por conta própria.

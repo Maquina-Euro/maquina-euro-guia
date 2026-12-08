@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import {
-  ALERTA_SEM_SUCESSO_DIAS, ARQUIVO_REGRAS, INTERVALO_CONFERENCIA_H, acharLojas, compararVersao, gravarAtualizacao, ler, lerAtualizacao, lerCandidatos, lerLoja, raizPlugin, registrarInstalacao, situarPasta, tabela, versaoPlugin,
+  ALERTA_SEM_SUCESSO_DIAS, ARQUIVO_REGRAS, ARQUIVO_REGRAS_ANTIGO, CATALOGO_ANTIGO, INTERVALO_CONFERENCIA_H, acharLojas, compararVersao, gravarAtualizacao, ler, lerAtualizacao, lerCandidatos, lerLoja, raizPlugin, registrarInstalacao, situarPasta, tabela, versaoPlugin,
 } from "./lib/comum.mjs";
 import { gravarBase, gravarIgnorar, guardarRegras } from "./instalar.mjs";
 
@@ -25,7 +25,7 @@ try {
   const versao = versaoPlugin(raiz);
   const onde = situarPasta(pasta);
 
-  linhas.push(`[Ecomm Global - Rota Euro] Guia ${versao} instalado.`);
+  linhas.push(`[Máquina Euro] Guia ${versao} instalado.`);
   linhas.push(`Pasta do Guia: ${raiz} (os scripts ficam em ${join(raiz, "scripts")}).`);
 
   if (onde.tipo === "fora") {
@@ -41,7 +41,8 @@ try {
 
     const marca = join(pl, "_sistema", "versao-guia.txt");
     const gravada = ler(marca).trim();
-    const faltaRegras = !existsSync(join(pl, ARQUIVO_REGRAS));
+    // Pasta de antes da troca de nome: o arquivo de regras antigo sai quando o novo é gravado (D252).
+    const faltaRegras = !existsSync(join(pl, ARQUIVO_REGRAS)) || existsSync(join(pl, ARQUIVO_REGRAS_ANTIGO));
     const faltaBase = !existsSync(join(pl, "_sistema", "base", "regras.md"));
     const cmp = compararVersao(gravada, versao);
     if (cmp < 0 || faltaRegras || faltaBase) {
@@ -74,8 +75,19 @@ try {
       if (at.ok === false && dias >= ALERTA_SEM_SUCESSO_DIAS) {
         linhas.push(`A conferência automática de versão nova falha desde ${dia(at.primeiraFalha)} (${String(at.erro || "sem detalhe").slice(0, 200)}). Na primeira resposta, diga isso ao usuário em uma linha e ofereça a atualização (skill guia:atualizar), sem travar o que ele pediu.`);
       }
+      if (at.troca && at.troca.ok === false) {
+        linhas.push(`A troca dos módulos para o catálogo novo (o produto agora se chama Máquina Euro) falhou em ${dia(at.troca.fim)} (${String(at.troca.erro || "sem detalhe").slice(0, 200)}); os módulos continuam funcionando como estavam. Na primeira resposta, diga isso ao usuário em uma linha e ofereça a atualização (skill guia:atualizar), sem travar o que ele pediu.`);
+      }
+      // Guia instalado pelo catálogo de antes da troca de nome (D251): a troca começa já, sem esperar o intervalo.
+      const pendenteTroca = raiz.split(/[\\/]/).includes(CATALOGO_ANTIGO);
+      const andando = Date.now() - (Date.parse(at.andando || "") || 0) < 15 * 6e4;
       const ultima = Date.parse(at.tentativa || "") || 0;
-      if (!process.env.ROTA_EURO_SEM_ATUALIZACAO && Date.now() - ultima >= INTERVALO_CONFERENCIA_H * 36e5) {
+      const conferir = !process.env.MAQUINA_EURO_SEM_ATUALIZACAO && !andando && (pendenteTroca || Date.now() - ultima >= INTERVALO_CONFERENCIA_H * 36e5);
+      if (pendenteTroca) {
+        const fase = andando ? "estão passando para o catálogo novo em segundo plano" : conferir ? "ainda estão pelo catálogo antigo; a troca para o catálogo novo começou agora, em segundo plano" : "ainda estão pelo catálogo antigo; a troca para o catálogo novo acontece na próxima atualização";
+        linhas.push(`Os módulos ${fase} (o produto agora se chama Máquina Euro; leva um ou dois minutos). Se o usuário perguntar pela versão ou pelos módulos, diga isso e que vale abrir uma conversa nova em seguida.`);
+      }
+      if (conferir) {
         gravarAtualizacao(pl, { tentativa: new Date().toISOString() });
         const filho = spawn(process.execPath, [join(raiz, "scripts", "atualizar.mjs"), "--automatico", "--pasta", pl], { cwd: pl, detached: true, stdio: "ignore" });
         filho.on("error", () => {});
@@ -88,12 +100,13 @@ try {
     const instalacao = tabela(ler(join(pl, "_sistema", "registro", "instalacao.md")));
     const ultimo = new Map();
     for (const l of instalacao) ultimo.set(l["Passo"], l);
-    const falhas = [...ultimo.values()].filter((l) => l["Resultado"] === "falhou");
+    // A troca de catálogo que falhou já tem aviso próprio (acima) e não é passo que a instalação retome.
+    const falhas = [...ultimo.values()].filter((l) => l["Resultado"] === "falhou" && !String(l["Passo"]).startsWith("Troca para o catálogo novo"));
     if (falhas.length) linhas.push(`A instalação tem ${falhas.length} passo(s) que falharam: ${falhas.map((l) => l["Passo"]).join("; ").slice(0, 300)}. A skill guia:instalar retoma de onde parou.`);
 
     const lojas = acharLojas(pl).map(lerLoja).filter(Boolean);
     if (!lojas.length) {
-      linhas.push("Lojas: nenhuma ainda. Se o usuário pedir para começar, iniciar ou montar a loja, é um caminho só, nesta mesma conversa: a Ficha primeiro (skill guia:ficha-da-loja) e, com ela mostrada, a montagem (skill loja:montar-loja, se ela está na lista de skills desta conversa). Não peça a ele para dizer outra frase entre uma e outra. Se a skill loja:montar-loja não está na lista, o módulo Loja não está instalado: diga logo na primeira resposta que a montagem é do módulo Loja, gratuito para quem tem o curso, com o comando para o Terminal (claude plugin install curso@rota-euro, que instala de uma vez a Loja e os Produtos) e uma conversa nova depois; ofereça fazer a Ficha agora, que fica gravada (skill guia:situacao, seção Módulo que falta). A Ficha precisa só do país de venda (e dos produtos, se ele já souber): não diga que ela precisa do nome da loja nem dos dados da empresa, que entram depois.");
+      linhas.push("Lojas: nenhuma ainda. Se o usuário pedir para começar, iniciar ou montar a loja, é um caminho só, nesta mesma conversa: a Ficha primeiro (skill guia:ficha-da-loja) e, com ela mostrada, a montagem (skill loja:montar-loja, se ela está na lista de skills desta conversa). Não peça a ele para dizer outra frase entre uma e outra. Se a skill loja:montar-loja não está na lista, o módulo Loja não está instalado: diga logo na primeira resposta que a montagem é do módulo Loja, gratuito para quem tem o curso, com o comando para o Terminal (claude plugin install curso@maquina-euro, que instala de uma vez a Loja e os Produtos) e uma conversa nova depois; ofereça fazer a Ficha agora, que fica gravada (skill guia:situacao, seção Módulo que falta). A Ficha precisa só do país de venda (e dos produtos, se ele já souber): não diga que ela precisa do nome da loja nem dos dados da empresa, que entram depois.");
       const c = lerCandidatos(pl);
       if (c.total) {
         const dito = [c.pais ? `país pretendido: ${c.pais}` : "", c.tipo ? `tipo de loja pretendido: ${c.tipo}` : ""].filter(Boolean).join(", ");
@@ -107,14 +120,16 @@ try {
         const pend = `${j.aFazer.length} pendência(s) a fazer, ${j.esperaUsuario.length} espera(m) o usuário`;
         const ficha = j.faltaMinima.length ? " · Ficha mínima incompleta" : "";
         const prox = j.estado.proximo ? ` · próximo: ${j.estado.proximo.slice(0, 140)}` : "";
-        linhas.push(`- ${j.slug} (${j.nome.slice(0, 60)}): ${etapa} · ${pend}${ficha}${prox}`);
+        const part = j.particularidades.length ? ` · particularidades.md: ${j.particularidades.slice(0, 5).map((x) => x.slice(0, 50)).join(", ")}${j.particularidades.length > 5 ? ` e mais ${j.particularidades.length - 5}` : ""}` : "";
+        linhas.push(`- ${j.slug} (${j.nome.slice(0, 60)}): ${etapa} · ${pend}${ficha}${prox}${part}`);
       }
       if (lojas.length > LIMITE_LOJAS) linhas.push(`- e mais ${lojas.length - LIMITE_LOJAS} loja(s).`);
       linhas.push("Quadro completo de uma loja: skill guia:situacao. Sem a Ficha mínima, nada é feito na loja.");
+      if (lojas.some((j) => j.particularidades.length)) linhas.push("Loja com particularidades.md: leia o arquivo dela antes de alterar algo que ele cita, e avise o usuário antes se o pedido mexe nisso.");
     }
   }
 } catch (e) {
-  linhas.push(`[Ecomm Global - Rota Euro] O resumo de início do Guia não pôde ser montado (${e.message}). As skills continuam funcionando.`);
+  linhas.push(`[Máquina Euro] O resumo de início do Guia não pôde ser montado (${e.message}). As skills continuam funcionando.`);
 }
 
 process.stdout.write(linhas.join("\n").slice(0, 6000) + "\n");

@@ -2,17 +2,20 @@
 // Uso: node instalar.mjs <pasta-das-lojas> [--so-base] [--sem-git]
 //   --so-base  grava de novo só a base e as regras (usado na atualização e pelo gancho de início)
 //   --sem-git  não inicia o git nem faz commit
-import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { basename, join, resolve, dirname, sep } from "node:path";
 import { homedir, userInfo, platform } from "node:os";
 import {
-  CATALOGO, ARQUIVO_REGRAS, COLUNAS_USO, argumentos, gravar, ler, linhaTabela, pastaClaude, raizPlugin,
+  CATALOGO, CATALOGO_ANTIGO, ARQUIVO_REGRAS, ARQUIVO_REGRAS_ANTIGO, COLUNAS_USO, argumentos, gravar, ler, linhaTabela, pastaClaude, raizPlugin,
   registrarInstalacao, rodar, versaoPlugin,
 } from "./lib/comum.mjs";
 import { varrer } from "./lib/varrer.mjs";
 
-const MARCA_INI = "# >>> rota-euro (bloco do produto; a atualização grava de novo)";
-const MARCA_FIM = "# <<< rota-euro";
+const MARCA_INI = "# >>> maquina-euro (bloco do produto; a atualização grava de novo)";
+const MARCA_FIM = "# <<< maquina-euro";
+// O bloco gravado antes da troca de nome começa e termina com o nome antigo; é trocado pelo novo no lugar (D252).
+const MARCAS_ANTIGAS = [`# >>> ${CATALOGO_ANTIGO} (bloco do produto; a atualização grava de novo)`, `# <<< ${CATALOGO_ANTIGO}`];
 const IGNORAR = [
   "# Mídia fica no computador, não no git",
   "*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.avif", "*.heic", "*.mp4", "*.mov", "*.webm", "*.wav", "*.mp3", "*.m4a",
@@ -31,6 +34,8 @@ export function gravarBase(pastaLojas) {
   mkdirSync(join(sistema, "base"), { recursive: true });
   cpSync(join(raiz, "base"), join(sistema, "base"), { recursive: true, force: true });
   gravar(join(pastaLojas, ARQUIVO_REGRAS), ler(join(raiz, "base", "regras.md")));
+  // O arquivo de regras de antes da troca de nome sai: com os dois, as regras valeriam duas vezes.
+  rmSync(join(pastaLojas, ARQUIVO_REGRAS_ANTIGO), { force: true });
   gravar(join(sistema, "versao-guia.txt"), versao + "\n");
   return versao;
 }
@@ -43,9 +48,12 @@ export function guardarRegras(pastaLojas, versao) {
   if (!existsSync(join(pastaLojas, ".git")) || !gitDisponivel()) return "";
   const git = (...a) => rodar("git", ["-C", pastaLojas, ...a]);
   if (resolve(git("rev-parse", "--show-toplevel").saida || "") !== resolve(pastaLojas)) return "";
-  if (!git("status", "--porcelain", "--", ARQUIVO_REGRAS).saida) return "";
-  git("add", "--", ARQUIVO_REGRAS);
-  const c = git("commit", "-m", `Regras do produto atualizadas (Guia ${versao})`, "--", ARQUIVO_REGRAS);
+  // O arquivo antigo entra só se o git o conhece (apagado agora); senão o commit recusaria o caminho.
+  const antigo = git("ls-files", "--", ARQUIVO_REGRAS_ANTIGO).saida ? [ARQUIVO_REGRAS_ANTIGO] : [];
+  const arquivos = [ARQUIVO_REGRAS, ...antigo];
+  if (!git("status", "--porcelain", "--", ...arquivos).saida) return "";
+  git("add", "-A", "--", ...arquivos);
+  const c = git("commit", "-m", `Regras do produto atualizadas (Guia ${versao})`, "--", ...arquivos);
   return c.ok ? "ok" : "falhou";
 }
 
@@ -73,10 +81,12 @@ export function gravarIgnorar(pastaLojas) {
   const arquivo = join(pastaLojas, ".gitignore");
   const bloco = [MARCA_INI, ...IGNORAR, MARCA_FIM].join("\n");
   const atual = ler(arquivo);
-  const i = atual.indexOf(MARCA_INI);
-  const f = atual.indexOf(MARCA_FIM);
+  let [ini, fim] = [MARCA_INI, MARCA_FIM];
+  if (!atual.includes(MARCA_INI) && atual.includes(MARCAS_ANTIGAS[0])) [ini, fim] = MARCAS_ANTIGAS;
+  const i = atual.indexOf(ini);
+  const f = atual.indexOf(fim, i);
   let novo;
-  if (i >= 0 && f > i) novo = atual.slice(0, i) + bloco + atual.slice(f + MARCA_FIM.length);
+  if (i >= 0 && f > i) novo = atual.slice(0, i) + bloco + atual.slice(f + fim.length);
   else novo = (atual.trim() ? atual.replace(/\s*$/, "\n\n") : "") + bloco + "\n";
   gravar(arquivo, novo);
 }
@@ -107,6 +117,20 @@ function prepararGit(pastaLojas) {
   const c = git("commit", "-m", "Pasta das lojas preparada pelo Guia");
   if (!c.ok) return ["falhou", c.erro || c.saida];
   return ["ok", `repositório iniciado, ${lista.length} arquivos no primeiro commit`];
+}
+
+/**
+ * Troca de nome (D251). Quem tinha o produto com o catálogo antigo recebe esta versão pela atualização antiga, que chama
+ * este script com --so-base logo depois de atualizar os plugins. Se este Guia está instalado pelo catálogo antigo, a
+ * atualização desta versão (que troca os módulos para o catálogo novo) começa em segundo plano, sem esperar o pedido
+ * seguinte. Devolve o que disse, ou "" quando não havia troca a fazer.
+ */
+export function trocaDeCatalogo(pastaLojas) {
+  if (!raizPlugin().split(/[\\/]/).includes(CATALOGO_ANTIGO)) return "";
+  const filho = spawn(process.execPath, [join(raizPlugin(), "scripts", "atualizar.mjs"), "--automatico", "--pasta", pastaLojas, "--espera", "8"], { cwd: pastaLojas, detached: true, stdio: "ignore" });
+  filho.on("error", () => {});
+  filho.unref();
+  return "começou em segundo plano; leva um ou dois minutos";
 }
 
 /** Conforto (D85): se o plugin de base está instalado, roda a cópia dele agora. O caminho que vale é o gancho da base. */
@@ -151,8 +175,11 @@ async function principal() {
   if (a["so-base"]) {
     const v = gravarBase(pastaLojas);
     passo("Base e regras gravadas de novo", "ok", `Guia ${v}`);
+    if (existsSync(join(pastaLojas, ".gitignore"))) gravarIgnorar(pastaLojas);
     const g = guardarRegras(pastaLojas, v);
     if (g) passo("Regras guardadas no git desta pasta", g, "só neste computador; nada foi enviado");
+    const t = trocaDeCatalogo(pastaLojas);
+    if (t) passo("Troca para o catálogo novo", "ok", t);
     process.stdout.write(linhas.join("\n") + "\n");
     return;
   }

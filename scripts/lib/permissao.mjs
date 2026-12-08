@@ -76,7 +76,7 @@ function dentroDasLojas(destino, pastaConversa) {
  *   motivoSkill: a frase que acompanha a liberação de uma skill (se faltar: "Skill do módulo <modulo>.")
  */
 export function gancho({ raiz, plugin, modulo, livres, motivo, motivoSkill }) {
-  // Pasta do catálogo instalado (…/cache/rota-euro): onde ficam os scripts de todos os módulos e os do Guia.
+  // Pasta do catálogo instalado (…/cache/maquina-euro): onde ficam os scripts de todos os módulos e os do Guia.
   const pastaProduto = resolve(raiz, "..", "..", "..");
 
   /** Diz se a linha inteira é feita só de scripts liberados do módulo (e, no máximo, um "cd" para a pasta da conversa). */

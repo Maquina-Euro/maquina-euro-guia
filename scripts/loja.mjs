@@ -19,7 +19,7 @@ import { join, resolve } from "node:path";
 import { coletarLoja } from "./coleta.mjs";
 import { paginaPainel } from "./painel.mjs";
 import {
-  ESPERA, quemEspera, FAMILIAS, FICHA_CAMPOS, FICHA_MINIMA, FICHA_PADRAO, SITUACOES_ETAPA, SITUACOES_PENDENCIA, VAZIO,
+  ARQUIVO_REGRAS, ARQUIVO_REGRAS_ANTIGO, ESPERA, quemEspera, FAMILIAS, FICHA_CAMPOS, FICHA_MINIMA, FICHA_PADRAO, SITUACOES_ETAPA, SITUACOES_PENDENCIA, VAZIO,
   etapasDaTrilha, gravar, hoje, ler, lerLoja, linhaTabela, sair, secao, situarPasta, tabela, trocarSecao,
 } from "./lib/comum.mjs";
 
@@ -58,7 +58,7 @@ const arquivo = join(pastaLoja, "loja.md");
 function modelo(nome) {
   const etapas = etapasDaTrilha();
   // A etapa 1 (Fundação) só nasce pronta se a pasta das lojas tem as regras e o git.
-  const fundacaoPronta = existsSync(join(pastaLojas, ".claude", "rules", "rota-euro.md")) && existsSync(join(pastaLojas, ".git"));
+  const fundacaoPronta = (existsSync(join(pastaLojas, ARQUIVO_REGRAS)) || existsSync(join(pastaLojas, ARQUIVO_REGRAS_ANTIGO))) && existsSync(join(pastaLojas, ".git"));
   const d = hoje();
   const trilha = etapas.map((e) => {
     if (e.n === 1) return linhaTabela([e.n, e.nome, fundacaoPronta ? "pronta" : "em andamento", d]);
