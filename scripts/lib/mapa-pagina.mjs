@@ -55,11 +55,6 @@ const ESTILO = `
 .mp-nota li small { margin-left: auto; font-family: var(--letra-maquina); font-size: .62rem; color: var(--apagado); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
 .mp-nota .mp-mais { padding: 4px 6px; color: var(--apagado); font-size: .8rem; }
 html.mp-travada { overflow: hidden; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.mp-topo { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-a.botao { text-decoration: none; display: inline-block; }
-#mapa-loja { scroll-margin-top: 16px; }
 @media (max-width: 640px) {
   .mp { height: 78vh; min-height: 460px; }
   .mp-cab { flex-direction: column; } .mp-acoes { justify-content: flex-start; }
@@ -485,10 +480,12 @@ function cliente() {
 export function secaoMapa(mapa) {
   const nos = (mapa && Array.isArray(mapa.nos) && mapa.nos) || [];
   if (nos.length <= 1) {
-    return `<section class="peca" aria-label="Mapa da loja">
+    // Logo abaixo do estado da loja, a frase vem leve: uma linha tracejada, sem cartão cheio.
+    return `<section class="mp-vazio" aria-label="Mapa da loja">
     <p class="rotulo">Mapa da loja</p>
-    <p class="vazio">O mapa da loja cresce conforme a loja é trabalhada: cada folha que os módulos gravam vira uma nota aqui, ligada às outras.</p>
-  </section>`;
+    <p class="vazio">Cresce conforme a loja é trabalhada: cada folha que os módulos gravam vira uma nota aqui, ligada às outras.</p>
+  </section>
+  <style>.mp-vazio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border: 1px dashed var(--linha); border-radius: var(--canto); padding: 10px 18px; }</style>`;
   }
   const ligacoes = Array.isArray(mapa.ligacoes) ? mapa.ligacoes : [];
   const dias = new Set(nos.map((n) => n.d)).size;
