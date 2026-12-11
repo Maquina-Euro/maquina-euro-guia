@@ -266,7 +266,7 @@ if (modo === "criar") {
 // O painel acompanha cada gravação: quem abre painel.html vê sempre o que está no loja.md.
 if (!(modo === "faxina" && "simular" in unico)) {
   try {
-    gravar(join(pastaLoja, "painel.html"), paginaPainel(coletarLoja(pastaLoja)));
+    gravar(join(pastaLoja, "painel.html"), paginaPainel(coletarLoja(pastaLoja), pastaLoja));
     process.stdout.write(`Painel atualizado: ${join(pastaLoja, "painel.html")}\n`);
   } catch (e) {
     process.stdout.write(`O painel não foi atualizado (${e.message}). O loja.md está gravado.\n`);

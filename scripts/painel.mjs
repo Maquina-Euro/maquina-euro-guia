@@ -8,6 +8,15 @@ import {
   acharLojas, agora, argumentos, classeModulo, escaparHtml as h, gravar, ler, raizPlugin, sair, situarPasta, versaoPlugin,
 } from "./lib/comum.mjs";
 import { coletarLoja } from "./coleta.mjs";
+// O mapa da loja entra por importação protegida: se o arquivo dele faltar ou quebrar, o painel sai sem a seção.
+let mapaSeguro = null;
+let secaoMapa = null;
+try {
+  ({ mapaSeguro } = await import("./mapa.mjs"));
+  ({ secaoMapa } = await import("./lib/mapa-pagina.mjs"));
+} catch {
+  mapaSeguro = secaoMapa = null;
+}
 
 const ROTULO = { "pronta": "Pronta", "em andamento": "Em andamento", "não começou": "A seguir", "pulada": "Pulada" };
 
@@ -19,7 +28,19 @@ function estilos() {
   return tema + "\n" + molde;
 }
 
-export function paginaPainel(j) {
+/** O mapa da loja (seção do painel). Qualquer falha tira só a seção: o painel sai inteiro sem ela. */
+function blocoMapa(pastaLoja) {
+  if (!pastaLoja || !mapaSeguro || !secaoMapa) return "";
+  try {
+    const mapa = mapaSeguro(pastaLoja);
+    return mapa ? secaoMapa(mapa) : "";
+  } catch {
+    return "";
+  }
+}
+
+/** A página do painel. Com a pasta da loja, traz também o mapa da loja. */
+export function paginaPainel(j, pastaLoja = "") {
   const f = j.ficha;
   const tem = (c) => f[c] && !/^\(.*\)$/.test(f[c]);
   const atual = j.etapaAtual;
@@ -67,6 +88,11 @@ export function paginaPainel(j) {
     ? `<ul class="lista">${j.folhas.map((x) => `<li><b>›</b><a href="${h(encodeURI(x.arquivo))}">${h(x.rotulo)}</a></li>`).join("")}</ul>`
     : `<p class="vazio">As folhas aparecem aqui conforme as etapas avançam.</p>`;
 
+  const mapa = blocoMapa(pastaLoja);
+  // Com o mapa desenhado, um botão no topo leva até ele (a lista "Espera você" pode empurrá-lo para baixo da dobra).
+  const irMapa = mapa.includes('id="mapa-loja"') ? `<a class="botao" href="#mapa-loja">Mapa da loja</a>` : "";
+  const botaoTema = `<button class="botao" type="button" id="tema" aria-label="Trocar entre escuro e claro">Versão clara</button>`;
+
   const etapaTxt = atual
     ? `<p class="rotulo">Etapa atual</p><h2>${h(String(atual.n))}. ${h(atual.nome)}</h2><span class="etq ${classeModulo(atual.modulo)}"><i></i>Módulo ${h(atual.modulo)}</span><p class="miudo">Pronta quando: ${h(String(atual.prontaQuando || "").replace(/`/g, ""))}</p>`
     : `<p class="rotulo">Etapa atual</p><h2>Trilha completa</h2>`;
@@ -85,7 +111,7 @@ ${estilos()}
 <div class="pagina larga">
   <div class="topo">
     <div class="marca"><b>Código Euro</b><span class="rota">Máquina Euro · BR <i>EU</i></span></div>
-    <button class="botao" type="button" id="tema" aria-label="Trocar entre escuro e claro">Versão clara</button>
+    ${irMapa ? `<div class="mp-topo">${irMapa}${botaoTema}</div>` : botaoTema}
   </div>
 
   <header class="cabeca">
@@ -111,6 +137,8 @@ ${estilos()}
       ${espera}
     </section>
   </div>
+
+  ${mapa}
 
   <section class="peca">
     <p class="rotulo">A trilha inteira</p>
@@ -185,7 +213,7 @@ function principal() {
   for (const p of pastas) {
     const j = coletarLoja(p);
     const destino = join(p, "painel.html");
-    gravar(destino, paginaPainel(j));
+    gravar(destino, paginaPainel(j, p));
     process.stdout.write(`Painel gravado: ${destino}\n`);
     if (a.abrir) process.stdout.write(abrir(destino) ? "Abrindo o painel no navegador.\n" : "Não consegui abrir sozinho; abra o arquivo acima com dois cliques.\n");
   }

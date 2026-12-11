@@ -24,6 +24,7 @@ const g = gancho({
     "trilha.mjs": "*",
     "loja.mjs": "*",
     "painel.mjs": "*",
+    "mapa.mjs": "*",
     "registro.mjs": "*",
     "instalar.mjs": "*",
     "github.mjs": ["situacao", "guardar"],

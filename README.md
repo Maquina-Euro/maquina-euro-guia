@@ -22,7 +22,7 @@ Depois abra o Claude na pasta das suas lojas e diga: `Instale o Guia nesta pasta
 | "Onde estou?" | Mostra a etapa da loja e os próximos passos |
 | "O que está atrasado?" | Mostra o que o calendário da loja pede |
 | "Me guia nesta etapa" | Caminho manual da etapa, um passo por vez |
-| "Abre o painel da loja" | Gera e abre a página da loja |
+| "Abre o painel da loja", "quero ver o mapa" | Gera e abre a página da loja, com o mapa das notas da loja |
 | "Faxina" | Arruma o arquivo de estado da loja |
 | "Atualize a Máquina Euro" | Busca a versão nova |
 
